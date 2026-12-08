@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>訓練中心花園</title>
+<meta name="claude:search" content="全時間訓練中心花園的互動導覽圖。一進入，畫面從整張示意圖推近到花園平面圖；點歌斐、所羅門與書拉密、隱基底的葡萄園、錫安大道各區，會打開介紹卡，顯示經文、註解、書報、實景照片和這一區的花。四區都看過後，解鎖經文與照片配對小遊戲。另有花卉圖鑑，收錄四十多張花卉圖卡。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 溫柔、清晨、像收到一張手寫的花園邀請卡
+   IDEA: 印好的花園示意海報，鏡頭從整張海報推近到花園平面圖
+   PICTURE: 使用者的 Canva 示意圖本身，分「遠景／近景」兩個鏡位
+   COLOUR and TYPE: 海報的米黃底、螢光黃劃線、葉綠；霞鶩文楷（手寫感）+ 思源黑體
+   LAYOUT: 全螢幕地圖，介紹卡從右側（手機從下方）滑出 */
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f2d8,#14231a);--ink:light-dark(#1f2a1c,#eef2e4);--mute:light-dark(#5d6650,#aab9a4);
+--card:light-dark(#fffdf0,#1b2d22);--line:light-dark(#e4ddb6,#30463a);--hl:light-dark(#f8e27a,#8a7a2a);
+--leaf:light-dark(#3a7d3a,#86d28b);--accent:light-dark(#c2407a,#ff92c2)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Noto Sans TC",system-ui,sans-serif;overflow:hidden}
+h1,h2,h3,h4,.wk{font-family:"LXGW WenKai TC","Noto Serif TC",serif;font-weight:700}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.hl{background:linear-gradient(transparent 58%,var(--hl) 58%,var(--hl) 88%,transparent 88%)}
+#stage{position:fixed;inset:0;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,var(--card),var(--bg) 70%)}
+#world{position:absolute;left:0;top:0;width:2400px;height:1697px;transform-origin:0 0;transition:transform 2.8s cubic-bezier(.25,.75,.15,1),filter 2.2s ease;box-shadow:0 30px 90px -30px #0006;border-radius:6px;overflow:hidden}
+#world img{display:block;width:100%;height:100%}
+.far #world{filter:blur(2px) saturate(.8)}
+.still #world{transition:none}
+#fog{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,transparent 15%,var(--bg) 80%);pointer-events:none;opacity:.2;transition:opacity 2.2s}
+.far #fog{opacity:.92}
+/* welcome */
+#hello{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px 16px;z-index:5;transition:opacity .9s,transform 1.4s}
+#hello .box{max-width:600px;background:color-mix(in srgb,var(--card) 86%,transparent);backdrop-filter:blur(6px);border:1px solid var(--line);border-radius:28px;padding:clamp(24px,5vw,44px) clamp(18px,4vw,40px);box-shadow:0 30px 80px -40px #0007}
+#hello h1{font-size:clamp(32px,6.4vw,54px);line-height:1.15;margin:0 0 14px;text-wrap:balance}
+#hello p{margin:0 auto 24px;max-width:28em;font-family:"LXGW WenKai TC",serif;font-size:clamp(17px,2.4vw,20px)}
+#hello small{display:block;color:var(--mute);font-size:14px;margin-top:4px}
+.cta{border:0;border-radius:999px;padding:13px 30px;min-height:48px;background:var(--leaf);color:light-dark(#fff,#10200f);font-weight:700;font-size:17px;box-shadow:0 10px 24px -10px #0009}
+.gone{opacity:0;transform:scale(1.5);pointer-events:none}
+/* hud */
+#hud{position:absolute;left:0;right:0;top:0;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-end;padding:12px max(2vw,14px);z-index:4;transition:opacity 1s 2s;pointer-events:none}
+#hud>*{pointer-events:auto}
+.far #hud,.far #spots{opacity:0;pointer-events:none;transition-delay:0s}
+.pill{background:color-mix(in srgb,var(--card) 90%,transparent);border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-size:14px;backdrop-filter:blur(6px);min-height:40px}
+button.pill{font-weight:500}
+#gameBtn{display:none;border:0;background:var(--accent);color:#fff;border-radius:999px;padding:9px 20px;min-height:44px;font-weight:700;animation:glow 1.6s ease-in-out infinite}
+#gameBtn.on{display:inline-block}
+@keyframes glow{50%{box-shadow:0 0 0 9px color-mix(in srgb,var(--accent) 25%,transparent)}}
+/* spots */
+#spots{position:absolute;inset:0;z-index:3;transition:opacity 1s 2.2s;pointer-events:none}
+.poster #spots{opacity:0;transition-delay:0s}
+.spot{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;border:0;background:none;padding:0;width:var(--s);height:var(--s);border-radius:50%}
+.spot::before{content:"";position:absolute;inset:0;border-radius:50%;border:3px solid #fff;background:color-mix(in srgb,var(--c) 30%,transparent);box-shadow:0 0 0 0 var(--c);animation:ping 2.2s ease-out infinite}
+.spot.seen::before{animation:none;background:color-mix(in srgb,var(--c) 18%,transparent);border-color:color-mix(in srgb,#fff 70%,var(--c))}
+.spot span{position:absolute;left:50%;top:100%;transform:translate(-50%,4px);background:#fffdf0;color:#1f2a1c;border:1px solid #e4ddb6;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700;white-space:nowrap;box-shadow:0 4px 10px -5px #0007}
+.spot.seen span::after{content:" ✓";color:#3a7d3a}
+.spot:hover::before{background:color-mix(in srgb,var(--c) 45%,transparent)}
+@keyframes ping{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--c) 70%,transparent)}80%,100%{box-shadow:0 0 0 18px transparent}}
+/* panel */
+#panel{position:fixed;z-index:10;top:0;right:0;bottom:0;width:min(480px,100%);background:var(--card);border-left:1px solid var(--line);box-shadow:-20px 0 50px -20px #0005;transform:translateX(105%);transition:transform .5s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column}
+#panel.open{transform:none}
+#panel .bd{overflow:auto;padding:20px 22px 32px;flex:1}
+#panel h3{font-size:clamp(28px,4vw,34px);line-height:1.15;margin:6px 48px 2px 0}
+#panel .tag{font-size:14px;color:var(--mute)}
+#panel h4{font-size:18px;margin:24px 0 8px}
+.pics{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:14px -22px 0;padding:0 22px 4px}
+.pics img{flex:none;width:78%;max-width:340px;aspect-ratio:5/6;object-fit:cover;border-radius:22px;scroll-snap-align:start;background:#f6f2d8}
+.vs{margin:0 0 12px;padding:12px 16px;border-left:4px solid var(--c);background:color-mix(in srgb,var(--c) 9%,transparent);border-radius:0 12px 12px 0;font-family:"LXGW WenKai TC",serif;font-size:18px;line-height:1.7}
+.vs b{display:block;font-family:"Noto Sans TC",sans-serif;font-size:13px;color:var(--mute);font-weight:500}
+.nt{margin:0 0 12px;font-size:16px}
+.nt b{display:block;font-size:13px;color:var(--mute);font-weight:500}
+.src{font-size:14px;color:var(--mute);text-align:right;margin:-4px 0 0}
+.flw{background:color-mix(in srgb,var(--c) 8%,transparent);border-radius:16px;padding:14px 16px}
+.flw dl{display:grid;grid-template-columns:4.5em 1fr;gap:4px 10px;margin:10px 0 0;font-size:15px}.flw dt{color:var(--mute)}.flw dd{margin:0}
+.x{position:absolute;top:14px;right:14px;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:22px;line-height:1;z-index:2}
+.note{font-size:13px;color:var(--mute);margin-top:24px}
+.fcard{display:block;width:100%;border:0;padding:0;background:none;border-radius:14px;overflow:hidden;box-shadow:0 10px 24px -14px #0008;margin-bottom:10px}
+.fcard img{display:block;width:100%;aspect-ratio:2000/1414;object-fit:cover}
+#dex{position:fixed;inset:0;z-index:15;background:var(--bg);display:none;flex-direction:column}
+#dex.on{display:flex}
+.dhd{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:18px calc(max(3vw,16px) + 52px) 12px max(3vw,16px);position:relative}
+.dhd h3{margin:0;font-size:clamp(26px,4vw,34px)}
+.meter{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mute)}
+.meter b{color:var(--ink);font-size:16px}
+.bar{width:clamp(90px,18vw,180px);height:8px;border-radius:4px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--leaf);transition:width .6s}
+.play{border:0;background:var(--accent);color:#fff;border-radius:999px;padding:9px 20px;min-height:44px;font-weight:700;box-shadow:0 8px 20px -10px var(--accent)}
+.grid{flex:1;min-height:0;overflow:auto;display:grid;grid-auto-rows:max-content;align-content:start;grid-template-columns:repeat(auto-fill,minmax(min(176px,calc(50% - 6px)),1fr));gap:14px;padding:6px max(3vw,16px) 40px}
+.dcard{position:relative;display:flex;flex-direction:column;gap:2px;border:1px solid var(--line);background:var(--card);border-radius:20px;padding:8px 8px 12px;text-align:left;box-shadow:0 12px 26px -18px #0009;transition:transform .2s,box-shadow .2s}
+.dcard:hover{transform:translateY(-4px) rotate(-.6deg);box-shadow:0 20px 34px -18px #0009}
+.dcard .ph{display:block;width:100%;aspect-ratio:2/3;object-fit:cover;object-position:0 50%;border-radius:14px;background:var(--line);margin-bottom:8px}
+.dcard .no{position:absolute;top:16px;left:16px;background:#fffdf0e6;color:#5d6650;border-radius:999px;padding:1px 9px;font-size:12px;font-weight:700;letter-spacing:.04em}
+.dcard b{font-family:"LXGW WenKai TC",serif;font-size:20px;line-height:1.25;padding:0 4px}
+.dcard em{font-size:12.5px;color:var(--mute);padding:0 4px;line-height:1.35;overflow-wrap:anywhere}
+.dcard small{align-self:flex-start;margin:6px 4px 0;font-size:12px;line-height:1.4;padding:2px 8px;border-radius:6px;background:color-mix(in srgb,var(--hl) 55%,transparent)}
+.dcard .stamp{position:absolute;top:12px;right:12px;width:54px;height:54px;border-radius:50%;border:2px solid var(--accent);color:var(--accent);background:#fffdf0d9;display:grid;place-items:center;font-size:12px;font-weight:700;line-height:1.1;text-align:center;transform:rotate(14deg) scale(0);transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
+.dcard.got .stamp{transform:rotate(14deg) scale(1)}
+.dcard:not(.got) .ph{filter:saturate(.55) brightness(.97)}
+/* flower game */
+.fq{display:block;width:min(200px,56%);aspect-ratio:2/3;object-fit:cover;object-position:0 50%;border-radius:18px;margin:0 auto 16px;background:var(--line);box-shadow:0 14px 30px -18px #0009}
+.qref{display:block;width:fit-content;margin:4px auto 18px;padding:10px 22px;border-radius:14px;font-family:"LXGW WenKai TC",serif;font-size:clamp(22px,3.4vw,28px);background:color-mix(in srgb,var(--hl) 60%,transparent)}
+.popts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.popt{border:3px solid transparent;padding:0;border-radius:16px;overflow:hidden;background:none;transition:transform .15s,border-color .2s}
+.popt img{display:block;width:100%;aspect-ratio:2/3;object-fit:cover;object-position:0 50%}
+.popt:hover{transform:translateY(-3px)}.popt.right{border-color:var(--leaf)}.popt.wrong{border-color:var(--accent);opacity:.75}
+.popt span{display:block;font-size:13px;font-weight:700;padding:4px 2px;background:var(--card)}
+.miss{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.miss button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 14px;min-height:40px;font-size:14px}
+#lb{position:fixed;inset:0;z-index:25;background:#000d;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px}
+#lb.on{display:flex}#lb img{max-width:100%;max-height:calc(100% - 70px);border-radius:12px}
+.lbr{display:flex;align-items:center;gap:14px;color:#fff}.lbr .ghost{color:#fff;border-color:#fff6;font-size:22px;width:48px;padding:0}
+/* game */
+#game{position:fixed;inset:0;z-index:20;display:none;place-items:center;padding:16px;background:color-mix(in srgb,var(--bg) 72%,transparent);backdrop-filter:blur(8px)}
+#game.on{display:grid}
+.gbox{width:min(620px,100%);background:var(--card);border:1px solid var(--line);border-radius:24px;padding:24px clamp(18px,4vw,34px);box-shadow:0 30px 80px -30px #0007;max-height:100%;overflow:auto}
+.gbox h3{font-size:clamp(26px,4vw,32px);margin:0}
+.dots{display:flex;gap:6px;margin:12px 0 16px}.dots i{flex:1;height:6px;border-radius:3px;background:var(--line)}.dots i.ok{background:var(--leaf)}.dots i.no{background:var(--accent)}.dots i.cur{background:var(--hl)}
+.q{font-family:"LXGW WenKai TC",serif;font-size:clamp(18px,2.6vw,22px);line-height:1.65;margin:0 0 16px}
+.qimg{display:block;width:min(260px,70%);aspect-ratio:5/6;object-fit:cover;border-radius:22px;margin:0 auto 16px;background:#f6f2d8}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opt{border:2px solid var(--line);background:var(--card);border-radius:14px;padding:10px 12px;min-height:52px;font-weight:700;display:flex;align-items:center;gap:8px;text-align:left;transition:transform .15s,border-color .2s}
+.opt i{flex:none;width:14px;height:14px;border-radius:50%;background:var(--c)}
+.opt:hover{transform:translateY(-2px);border-color:var(--c)}
+.opt.right{border-color:var(--leaf);background:color-mix(in srgb,var(--leaf) 14%,var(--card))}
+.opt.wrong{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--card))}
+.fb{min-height:1.6em;margin:14px 0 8px;font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end}
+.ghost{border:1px solid var(--line);background:none;border-radius:999px;padding:10px 20px;min-height:44px}
+.big{font-size:clamp(48px,10vw,76px);font-family:"LXGW WenKai TC",serif;line-height:1;margin:12px 0 6px}
+.end{font-family:"LXGW WenKai TC",serif;font-size:18px;line-height:1.8;border-top:1px dashed var(--line);margin-top:16px;padding-top:14px}
+.end small{display:block;font-family:"Noto Sans TC",sans-serif;font-size:14px;color:var(--mute);line-height:1.7;margin-top:10px}
+.petal{position:fixed;top:-30px;width:14px;height:18px;border-radius:70% 0 70% 0;pointer-events:none;z-index:30;animation:fall linear forwards}
+@keyframes fall{to{transform:translate(var(--dx),110vh) rotate(720deg)}}
+@media(max-width:600px){
+ #panel{top:auto;height:82vh;width:100%;border-left:0;border-top:1px solid var(--line);border-radius:22px 22px 0 0;transform:translateY(105%)}
+ .pill{font-size:13px;padding:6px 12px}.spot span{font-size:12px;padding:1px 8px}
+ .opts{grid-template-columns:minmax(0,1fr)}.popts{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.dcard{border-radius:16px;padding:6px 6px 10px}.dcard .no{top:12px;left:12px;font-size:11px}
+ .dcard b{font-size:18px}.dcard .stamp{width:46px;height:46px;font-size:11px}}
+@media(prefers-reduced-motion:reduce){#world,#hello,#panel,#fog{transition:none!important}.spot::before,#gameBtn{animation:none!important}.petal{display:none}}
+</style>
+</head>
+<body>
+<div id="stage" class="far still">
+ <div id="world"><img src="world.jpg" alt="全時間訓練中心花園示意圖：歌斐、所羅門與書拉密、隱基底的葡萄園、錫安大道"></div>
+ <div id="fog"></div>
+ <div id="spots"></div>
+ <div id="hud"><span class="pill" id="prog">已探索 0 / 4 個區域</span><button class="pill" id="dexBtn">花卉圖鑑</button><button class="pill" id="viewBtn">看整張示意圖</button><button id="gameBtn">開始小遊戲</button></div>
+ <div id="hello"><div class="box">
+  <h1>歡迎來到<br><span class="hl">全時間訓練中心花園</span></h1>
+  <p>「我們清晨起來往葡萄園去，看看葡萄發芽開花沒有，石榴放蕊沒有；我在那裏要將我的愛情給你。」<small>歌7:12</small></p>
+  <button class="cta" id="enter">走進花園</button>
+ </div></div>
+</div>
+<aside id="panel" aria-hidden="true" role="dialog" aria-labelledby="pTitle"></aside>
+<div id="dex" role="dialog" aria-modal="true" aria-label="花卉圖鑑"><div class="dhd"><h3>花卉圖鑑</h3><div class="meter"><span>已收集 <b id="gotN">0</b> / <span id="dexN"></span></span><span class="bar"><i id="gotBar"></i></span></div><button class="play" id="flowerGame">認花小遊戲</button><button class="x" id="dexX" aria-label="關閉">×</button></div><div class="grid" id="grid"></div></div>
+<div id="lb" role="dialog" aria-modal="true" aria-label="圖卡"><img id="lbImg" alt=""><div class="lbr"><button class="ghost" id="lbPrev" aria-label="上一張">‹</button><span id="lbCap"></span><button class="ghost" id="lbNext" aria-label="下一張">›</button></div></div>
+<div id="game" role="dialog" aria-modal="true"><div class="gbox" id="gbox"></div></div>
+
+<script>
+{
+/* 區域內容：經文與註解取自示意圖（經文依中文恢復本），花卉介紹為補充 */
+const REGIONS=[
+ {id:'gofer',name:'歌斐',theme:'釘十字架的基督能抵擋死水',c:'#7a52b3',spots:[[.452,.185]],pics:['gofer1','gofer2'],
+  verses:[['創6:14','你要用歌斐木造一隻方舟，裏面要有隔間，方舟內外要塗上松香。']],
+  notes:[['創六14註1','一種柏樹，這種多樹脂的木材能抵擋水侵。這豫表釘十字架的基督能抵擋死水。']],
+  cards:['duranta']},
+ {id:'sol',name:'所羅門 & 書拉密',theme:'在愛基督者的喜樂裏與基督交通',c:'#c23a4a',spots:[[.634,.272],[.634,.56]],pics:['sol1','sol2'],
+  verses:[['歌1:4','願你吸引我，我們就快跑跟隨你─王帶我進了他的內室─我們必因你歡喜快樂；我們要稱讚你的愛情，勝似稱讚美酒。她們愛你是理所當然的。']],
+  notes:[['歌一4註3','基督與愛祂者在調和之靈裏的交通，乃是在愛基督者與她同伴（我們）的喜樂裏，在她們對基督無比之愛的稱讚。']],
+  cards:['clerodendrum']},
+ {id:'en',name:'隱基底的葡萄園',theme:'在復活裏的基督，建立在救贖的泉源上',c:'#b8862b',spots:[[.376,.505]],pics:['en1'],
+  verses:[['歌1:13','我以我的良人為一袋沒藥，夜裏留在我的胸懷間。'],['歌1:14','我以我的良人為一束鳳仙花，在隱基底的葡萄園中。']],
+  notes:[['','佳偶享受基督作一袋沒藥，夜裏留在她的胸懷間。這是基督在祂的死裏給她私下懷抱着。然後她享受基督作一束鳳仙花，就是基督在祂的復活裏給她公開來彰顯。這束鳳仙花在隱基底的葡萄園中。隱基底的意思是「羔羊的泉源」。這表徵在眾召會中在復活裏的基督，乃是建立在祂救贖的泉源上。']],
+  book:'《雅歌結晶讀經》第四章',
+  cards:['impatiens']},
+ {id:'zion',name:'錫安大道',theme:'在裏面接受召會的路',c:'#c2407a',spots:[[.459,.44]],pics:['zion1','zion2'],
+  verses:[['詩84:5','因你有力量，心中想往錫安大道的，這人便為有福。']],
+  notes:[['詩八十四5註1','錫安大道表徵我們想要進入作為神殿的召會，並尋求那成為肉體之三一神所完成的一面，我們已進入神裏面；另一面，我們還在進入神的大道上。大道在我們心中，意思是我們需要在裏面接受召會的路，而不僅是外面的接受。']],
+  cards:['bougainvillea']}
+];
+const FLOWERS=[
+ ['bougainvillea','九重葛','Bougainvillea spectabilis','弗4:15'],['clerodendrum','一點紅','Clerodendrum thomsoniae','路6:45'],
+ ['plumbago','藍雪花','Plumbago auriculata','出埃及記概論 第六章'],['murraya','七里香','Murraya paniculata','林後2:14'],
+ ['duranta','金露花','Duranta erecta','彼前2:9'],['impatiens','鳳仙花','Impatiens balsamina','歌1:14'],
+ ['euphorbia','麒麟花','Euphorbia milii','來2:9'],['ixora','仙丹花','Ixora chinensis','林後4:16'],
+ ['podranea','紫雲藤','Podranea ricasoliana','太12:42'],['fig','無花果樹','Ficus carica','包羅萬有的基督 第六章'],
+ ['dracaena','千年木','Dracaena reflexa var. angustifolia','操練靈並照着靈而行 第三章'],['catharanthus','長春花','Catharanthus roseus','腓4:12'],
+ ['wisteria','日本紫藤','Wisteria floribunda','弗2:4-5'],['palm','散尾葵','Dypsis lutescens','詩92:12註1'],
+ ['asparagus','狐尾武竹','Asparagus densiflorus','耶17:8'],['neomarica','巴西鳶尾','Neomarica gracilis','太28:19'],
+ ['zephyranthes','韭蘭','Zephyranthes carinata','雅5:7'],['trachelospermum','絡石','Trachelospermum jasminoides','死亡與復活'],
+ ['ficus','垂榕','Ficus benjamina','聖經中關於生命的重要啟示'],['osmanthus','桂花','Osmanthus fragrans','林後2:14'],
+ ['hoya','毬蘭','Hoya carnosa','詩42:8'],['schefflera','鵝掌藤','Schefflera arboricola','西3:23'],
+ ['banyan','榕樹','Ficus microcarpa','弗3:17上'],['rose','玫瑰','Rosa rugosa','歌2:1'],
+ ['tecoma','黃鐘花','Tecoma stans','羅14:17'],['ipomoea','樹牽牛','Ipomoea carnea','聖經要道 律法與恩典'],
+ ['arecaceae','棕櫚','Arecaceae','詩92:14'],['allamanda','軟枝黃蟬','Allamanda cathartica','神的經綸 第九章'],
+ ['stormlily','風雨蘭','Zephyranthes','召會的豫表'],['lilium','粗莖麝香百合','Lilium longiflorum','小百合'],
+ ['gardenia','梔子花','Gardenia jasminoides','生命經歷的基本原則'],['stachytarpheta','長穗木','Stachytarpheta jamaicensis','喫喝享受神的操練'],
+ ['sansevieria','虎尾蘭','Dracaena trifasciata','西4:6'],['beaucarnea','酒瓶蘭','Beaucarnea recurvata','弗5:18'],
+ ['azalea','杜鵑花','Rhododendron','至美的享受'],['pothos','黃金葛','Epipremnum aureum','生命經歷的基本原則'],
+ ['bougainvillea2','九重葛（紫）','Bougainvillea','弗4:15'],['cherry','櫻花樹','Cerasus campanulata','詩歌第12首'],
+ ['hibiscus','朱槿','Hibiscus rosa-sinensis','賽40:8'],['eucharis','亞馬遜百合','Urceolina amazonica','太6:28']
+].map(([id,name,latin,ref])=>({id,name,latin,ref}));
+const FL=Object.fromEntries(FLOWERS.map(f=>[f.id,f]));
+const MAP={x:.285,y:.092,w:.397,h:.632};   // 花園平面圖在示意圖中的範圍
+const WW=2400,WH=1697;
+
+const $=s=>document.querySelector(s);
+const stage=$('#stage'),world=$('#world'),panel=$('#panel'),seen=new Set();
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let mode='far',cam={s:1,x:0,y:0};
+
+function camFor(m){
+ const W=innerWidth,H=innerHeight;
+ if(m==='map'){const top=64,pad=14,mw=MAP.w*WW,mh=MAP.h*WH,s=Math.min((W-pad*2)/mw,(H-top-pad)/mh);
+  return {s,x:W/2-(MAP.x*WW+mw/2)*s,y:top+(H-top-pad)/2-(MAP.y*WH+mh/2)*s}}
+ const k=m==='far'?.62:.96,s=Math.min(W/WW,H/WH)*k;return {s,x:(W-WW*s)/2,y:(H-WH*s)/2+(m==='poster'?20:0)};
+}
+function place(){
+ cam=camFor(mode);world.style.transform=`translate(${cam.x}px,${cam.y}px) scale(${cam.s})`;
+ const c=camFor('map'),sz=Math.max(44,Math.min(90,WW*c.s*.05));
+ $('#spots').innerHTML=REGIONS.flatMap(r=>r.spots.map(([fx,fy],i)=>`<button class="spot${seen.has(r.id)?' seen':''}" data-id="${r.id}" style="--c:${r.c};--s:${sz}px;left:${c.x+fx*WW*c.s}px;top:${c.y+fy*WH*c.s}px" aria-label="${esc(r.name)}"><span>${esc(i&&r.id==='sol'?'書拉密':r.id==='sol'?'所羅門':r.name)}</span></button>`)).join('');
+}
+const ro=new ResizeObserver(place);ro.observe(document.body);place();
+requestAnimationFrame(()=>requestAnimationFrame(()=>stage.classList.remove('still')));
+
+$('#enter').addEventListener('click',()=>{$('#hello').classList.add('gone');stage.classList.remove('far');mode='map';place()});
+$('#viewBtn').addEventListener('click',()=>{mode=mode==='map'?'poster':'map';stage.classList.toggle('poster',mode==='poster');$('#viewBtn').textContent=mode==='map'?'看整張示意圖':'回到花園地圖';closePanel();place()});
+
+function openRegion(id){
+ const r=REGIONS.find(x=>x.id===id);if(!r)return;
+ panel.style.setProperty('--c',r.c);
+ panel.innerHTML=`<button class="x" id="px" aria-label="關閉">×</button><div class="bd">
+  <div class="tag">${esc(r.theme)}</div><h3 id="pTitle"><span class="hl">${esc(r.name)}</span></h3>
+  <div class="pics">${r.pics.map(p=>`<img src="img/${p}.jpg" alt="${esc(r.name)}實景照片" loading="lazy">`).join('')}</div>
+  <h4>負擔・經文</h4>${r.verses.map(v=>`<p class="vs"><b>${esc(v[0])}</b>${esc(v[1])}</p>`).join('')}
+  <h4>${r.book?'書報':'註解'}</h4>${r.notes.map(n=>`<p class="nt">${n[0]?`<b>${esc(n[0])}</b>`:''}${esc(n[1])}</p>`).join('')}${r.book?`<p class="src">${esc(r.book)}</p>`:''}
+  <h4>這一區的花</h4>${r.cards.map(c=>`<button class="fcard" data-f="${c}" aria-label="放大${esc(FL[c].name)}圖卡"><img src="flowers/${c}.jpg" alt="${esc(FL[c].name)}圖卡" loading="lazy"></button>`).join('')}
+  <p class="note">經文、註解與書報取自花園示意圖。點圖卡可以放大。</p></div>`;
+ panel.classList.add('open');panel.setAttribute('aria-hidden','false');
+ $('#px').addEventListener('click',closePanel);$('#px').focus();
+ seen.add(id);document.querySelectorAll(`.spot[data-id="${id}"]`).forEach(b=>b.classList.add('seen'));
+ $('#prog').textContent=seen.size<REGIONS.length?`已探索 ${seen.size} / ${REGIONS.length} 個區域`:'四個區域都探索完了！';
+ if(seen.size===REGIONS.length)$('#gameBtn').classList.add('on');
+}
+function closePanel(){panel.classList.remove('open');panel.setAttribute('aria-hidden','true')}
+$('#spots').addEventListener('click',e=>{const b=e.target.closest('.spot');if(b)openRegion(b.dataset.id)});
+addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#lb').classList.contains('on')){$('#lb').classList.remove('on');return}if($('#game').classList.contains('on')){endGame();return}if($('#dex').classList.contains('on')){$('#dex').classList.remove('on');return}closePanel()}});
+
+/* 小遊戲：看經文、註解或照片，找出是花園的哪一區 */
+let qs=[],qi=0,score=0,res=[];
+function startGame(){
+ closePanel();
+ const pool=REGIONS.flatMap(r=>[...r.verses.map(v=>({r,t:'v',a:v[1],ref:v[0]})),...r.notes.map(n=>({r,t:'n',a:n[1],ref:n[0]||r.book})),{r,t:'p',a:r.pics[0],ref:'實景照片'}]);
+ qs=pool.sort(()=>Math.random()-.5).slice(0,6);qi=0;score=0;res=[];$('#game').classList.add('on');ask();
+}
+const dots=()=>`<div class="dots">${qs.map((_,i)=>`<i class="${res[i]===true?'ok':res[i]===false?'no':i===qi?'cur':''}"></i>`).join('')}</div>`;
+function ask(){
+ const q=qs[qi],lead={v:'這段經文在花園的哪一區？',n:'這段註解屬於哪一區？',p:'這張照片是哪一區的花？'}[q.t];
+ const body=q.t==='p'?`<img class="qimg" src="img/${q.a}.jpg" alt="花園實景照片">`:`<p class="q">「${esc(q.t==='n'&&q.a.length>90?q.a.slice(0,88)+'……':q.a)}」</p>`;
+ $('#gbox').innerHTML=`<h3>花園尋寶</h3><div style="color:var(--mute)">第 ${qi+1} 題：${lead}</div>${dots()}${body}
+  <div class="opts">${REGIONS.map(r=>`<button class="opt" style="--c:${r.c}" data-id="${r.id}"><i></i>${esc(r.name)}</button>`).join('')}</div>
+  <div class="fb" id="fb" aria-live="polite"></div><div class="row" id="row"><button class="ghost" id="quit">離開</button></div>`;
+ $('#quit').addEventListener('click',endGame);
+ document.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>pick(b)));
+}
+function pick(b){
+ if(res[qi]!==undefined)return;
+ const q=qs[qi],ok=b.dataset.id===q.r.id;res[qi]=ok;if(ok)score++;
+ b.classList.add(ok?'right':'wrong');document.querySelector(`.opt[data-id="${q.r.id}"]`).classList.add('right');
+ $('#fb').innerHTML=(ok?'答對了！':`是「${esc(q.r.name)}」喔。`)+` <span style="font-weight:400;color:var(--mute)">${esc(q.ref)}</span>`;
+ document.querySelector('.dots').outerHTML=dots();
+ const nx=document.createElement('button');nx.className='cta';nx.textContent=qi<qs.length-1?'下一題':'看結果';
+ nx.addEventListener('click',()=>{qi++;qi<qs.length?ask():finish()});$('#row').appendChild(nx);nx.focus();
+}
+function finish(){
+ const msg=score===qs.length?'滿園花開！每一區都認得了。':score>=4?'花園已經開了大半，再逛一圈會更熟。':'再回花園走走，看看每一區的經文吧。';
+ $('#gbox').innerHTML=`<h3>尋寶完成</h3>${dots()}<div class="big">${score} / ${qs.length}</div><p style="margin:0">${msg}</p>
+  <div class="end">「我們清晨起來往葡萄園去，看看葡萄發芽開花沒有，石榴放蕊沒有；我在那裏要將我的愛情給你。」（歌7:12）
+  <small>我們若能有幾年的工夫，叩得幾千靈魂得救，而他們能生生不息，一個帶一個，建立家聚會，並且個個生命長大，學習真理，這是何等有價值。這是新路，是康莊大道，旭日東升，前途萬里。——《福樂的人生》第六章</small></div>
+  <div class="row" style="margin-top:16px"><button class="ghost" id="back">回到花園</button><button class="cta" id="again">再玩一次</button></div>`;
+ $('#back').addEventListener('click',endGame);$('#again').addEventListener('click',startGame);
+ if(score>=4)petals(score*12);
+}
+function endGame(){$('#game').classList.remove('on')}
+function petals(n){const cs=REGIONS.map(r=>r.c);for(let i=0;i<n;i++){const p=document.createElement('i');p.className='petal';p.style.left=Math.random()*100+'vw';p.style.background=cs[i%cs.length];p.style.setProperty('--dx',(Math.random()*200-100)+'px');p.style.animationDuration=(3+Math.random()*3)+'s';p.style.animationDelay=Math.random()*1.5+'s';document.body.appendChild(p);setTimeout(()=>p.remove(),8000)}}
+$('#gameBtn').addEventListener('click',startGame);
+/* 圖鑑與放大 */
+let lbList=[],lbI=0;
+/* 收集：在放大圖卡裏看過、或小遊戲答對，就蓋上「已收集」章 */
+const got=new Set();try{JSON.parse(localStorage.getItem('garden-got')||'[]').forEach(id=>FL[id]&&got.add(id))}catch(e){}
+function showGot(){$('#gotN').textContent=got.size;$('#gotBar').style.width=got.size/FLOWERS.length*100+'%'}
+function collect(id){if(got.has(id))return;got.add(id);try{localStorage.setItem('garden-got',JSON.stringify([...got]))}catch(e){}
+ const c=document.querySelector(`.dcard[data-f="${id}"]`);if(c)c.classList.add('got');showGot()}
+function lbShow(){const f=FL[lbList[lbI]];$('#lbImg').src=`flowers/${f.id}.jpg`;$('#lbImg').alt=`${f.name}圖卡`;$('#lbCap').textContent=`${f.name}（${lbI+1} / ${lbList.length}）`;collect(f.id)}
+function openLb(list,id){lbList=list;lbI=Math.max(0,list.indexOf(id));lbShow();$('#lb').classList.add('on');$('#lbNext').focus()}
+$('#lbPrev').addEventListener('click',e=>{e.stopPropagation();lbI=(lbI-1+lbList.length)%lbList.length;lbShow()});
+$('#lbNext').addEventListener('click',e=>{e.stopPropagation();lbI=(lbI+1)%lbList.length;lbShow()});
+$('#lb').addEventListener('click',e=>{if(e.target.id==='lb'||e.target.id==='lbImg')$('#lb').classList.remove('on')});
+$('#grid').innerHTML=FLOWERS.map((f,i)=>`<button class="dcard${got.has(f.id)?' got':''}" data-f="${f.id}" aria-label="${esc(f.name)}，打開圖卡"><img class="ph" src="flowers/${f.id}.jpg" alt="" loading="lazy"><span class="no">No.${String(i+1).padStart(2,'0')}</span><span class="stamp">已<br>收集</span><b>${esc(f.name)}</b><em>${esc(f.latin)}</em><small>${esc(f.ref)}</small></button>`).join('');
+$('#dexN').textContent=FLOWERS.length;showGot();
+$('#dexBtn').addEventListener('click',()=>{closePanel();$('#dex').classList.add('on')});
+$('#dexX').addEventListener('click',()=>$('#dex').classList.remove('on'));
+document.addEventListener('click',e=>{const b=e.target.closest('.fcard,.dcard');if(!b)return;const inDex=!!b.closest('#grid');openLb(inDex?FLOWERS.map(f=>f.id):[...panel.querySelectorAll('.fcard')].map(x=>x.dataset.f),b.dataset.f)});
+/* 認花小遊戲：看照片猜花名、看花名找照片、看圖卡上的經文猜花 */
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const kind=f=>f.name.replace(/（.*?）/,'');
+const refN={};FLOWERS.forEach(f=>refN[f.ref]=(refN[f.ref]||0)+1);
+const decoys=ans=>{const used=new Set([kind(ans)]),out=[];for(const f of shuffle(FLOWERS)){if(out.length===3)break;if(!used.has(kind(f))){used.add(kind(f));out.push(f)}}return shuffle([ans,...out])};
+let fq=[],fi=0,fs=0,fr=[];
+function startFlowerGame(){
+ fq=shuffle(FLOWERS).slice(0,8).map((f,i)=>({f,t:['photo','name','ref'][i%3],o:decoys(f)}));
+ fq.forEach(q=>{if(q.t==='ref'&&refN[q.f.ref]>1)q.t='photo'});fq=shuffle(fq);
+ fi=0;fs=0;fr=[];$('#game').classList.add('on');fAsk();
+}
+const fdots=()=>`<div class="dots">${fq.map((_,i)=>`<i class="${fr[i]===true?'ok':fr[i]===false?'no':i===fi?'cur':''}"></i>`).join('')}</div>`;
+function fAsk(){
+ const q=fq[fi],lead={photo:'這是什麼花？',name:'哪一張是這種花？',ref:'哪一種花的圖卡上寫着這處經文或書報？'}[q.t];
+ const body=q.t==='photo'?`<img class="fq" src="flowers/${q.f.id}.jpg" alt="花的照片">`
+  :q.t==='name'?`<span class="qref">${esc(q.f.name)}</span>`:`<span class="qref">${esc(q.f.ref)}</span>`;
+ const opts=q.t==='name'
+  ?`<div class="popts">${q.o.map(f=>`<button class="popt" data-f="${f.id}" aria-label="選項照片"><img src="flowers/${f.id}.jpg" alt=""></button>`).join('')}</div>`
+  :`<div class="opts">${q.o.map(f=>`<button class="opt" style="--c:var(--leaf)" data-f="${f.id}"><i></i>${esc(f.name)}</button>`).join('')}</div>`;
+ $('#gbox').innerHTML=`<h3>認花小遊戲</h3><div style="color:var(--mute)">第 ${fi+1} / ${fq.length} 題：${lead}</div>${fdots()}${body}${opts}
+  <div class="fb" id="fb" aria-live="polite"></div><div class="row" id="row"><button class="ghost" id="quit">離開</button></div>`;
+ $('#quit').addEventListener('click',endGame);
+ $('#gbox').querySelectorAll('[data-f]').forEach(b=>b.addEventListener('click',()=>fPick(b)));
+}
+function fPick(b){
+ if(fr[fi]!==undefined)return;
+ const q=fq[fi],ok=b.dataset.f===q.f.id;fr[fi]=ok;if(ok){fs++;collect(q.f.id)}
+ b.classList.add(ok?'right':'wrong');$('#gbox').querySelector(`[data-f="${q.f.id}"]`).classList.add('right');
+ if(q.t==='name')$('#gbox').querySelectorAll('.popt').forEach(p=>p.insertAdjacentHTML('beforeend',`<span>${esc(FL[p.dataset.f].name)}</span>`));
+ $('#fb').innerHTML=(ok?'答對了！蓋上收集章 🌸':`是「${esc(q.f.name)}」喔。`)+` <span style="font-weight:400;color:var(--mute)">${esc(q.f.latin)}・${esc(q.f.ref)}</span>`;
+ $('#gbox').querySelector('.dots').outerHTML=fdots();
+ const nx=document.createElement('button');nx.className='cta';nx.textContent=fi<fq.length-1?'下一題':'看結果';
+ nx.addEventListener('click',()=>{fi++;fi<fq.length?fAsk():fFinish()});$('#row').appendChild(nx);nx.focus();
+}
+function fFinish(){
+ const miss=fq.filter((q,i)=>!fr[i]).map(q=>q.f);
+ const msg=fs===fq.length?'全部認得！你是花園裏的好園丁。':fs>=6?'認得大半了，再翻翻圖鑑就全對。':'多到圖鑑看看每張圖卡，再來挑戰。';
+ $('#gbox').innerHTML=`<h3>認花完成</h3>${fdots()}<div class="big">${fs} / ${fq.length}</div><p style="margin:0">${msg}</p>
+  <p style="margin:10px 0 0;color:var(--mute);font-size:14px">圖鑑已收集 ${got.size} / ${FLOWERS.length} 張</p>
+  ${miss.length?`<div class="end" style="font-family:inherit;font-size:15px">再認識一下這幾種花：<div class="miss">${miss.map(f=>`<button data-m="${f.id}">${esc(f.name)}</button>`).join('')}</div></div>`:''}
+  <div class="row" style="margin-top:16px"><button class="ghost" id="back">回到圖鑑</button><button class="cta" id="again">再玩一次</button></div>`;
+ $('#gbox').querySelectorAll('[data-m]').forEach(b=>b.addEventListener('click',()=>openLb(miss.map(f=>f.id),b.dataset.m)));
+ $('#back').addEventListener('click',()=>{endGame();$('#dex').classList.add('on')});$('#again').addEventListener('click',startFlowerGame);
+ if(fs>=6)petals(fs*10);
+}
+$('#flowerGame').addEventListener('click',startFlowerGame);
+addEventListener('keydown',e=>{if(!$('#lb').classList.contains('on'))return;if(e.key==='ArrowRight')$('#lbNext').click();if(e.key==='ArrowLeft')$('#lbPrev').click()},true);
+
+}
+</script>
+</body>
+</html>
