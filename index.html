@@ -98,6 +98,21 @@ button.pill{font-weight:500}
 .dcard .stamp{position:absolute;top:12px;right:12px;width:54px;height:54px;border-radius:50%;border:2px solid var(--accent);color:var(--accent);background:#fffdf0d9;display:grid;place-items:center;font-size:12px;font-weight:700;line-height:1.1;text-align:center;transform:rotate(14deg) scale(0);transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
 .dcard.got .stamp{transform:rotate(14deg) scale(1)}
 .dcard:not(.got) .ph{filter:saturate(.55) brightness(.97)}
+.dcard .open{display:flex;flex-direction:column;gap:2px;border:0;background:none;padding:0;text-align:left;width:100%}
+.rtags{display:flex;flex-wrap:wrap;gap:4px;margin:6px 4px 0}
+.rtags span,.rt{display:inline-flex;align-items:center;gap:5px;border-radius:999px;font-size:12px;line-height:1.3}
+.rtags span{padding:2px 8px 2px 6px;background:color-mix(in srgb,var(--c) 14%,transparent)}
+.rtags span::before,.rt::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--c)}
+.rt{border:1.5px solid color-mix(in srgb,var(--c) 50%,var(--line));background:var(--card);padding:4px 10px 4px 8px;min-height:32px;font-weight:500}
+.rt[aria-pressed=true]{background:var(--c);color:#fff;border-color:var(--c)}.rt[aria-pressed=true]::before{background:#fff}
+.rf{display:flex;gap:8px;overflow-x:auto;padding:0 max(3vw,16px) 12px;flex:none}
+.rf button{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 14px;min-height:40px;font-size:14px;display:inline-flex;align-items:center;gap:6px}
+.rf button i{width:10px;height:10px;border-radius:50%;background:var(--c)}
+.rf button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.rf small{opacity:.7}
+.sortbar{flex:none;margin:0 max(3vw,16px) 12px;padding:10px 14px;border-radius:14px;background:color-mix(in srgb,var(--hl) 45%,var(--card));display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:14px;line-height:1.5}
+.sortbar .cta{min-height:40px;padding:8px 18px;font-size:15px}
+textarea.out{display:block;width:100%;min-height:240px;font:15px/1.7 "Noto Sans TC",sans-serif;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);margin:12px 0}
 /* flower game */
 .fq{display:block;width:min(200px,56%);aspect-ratio:2/3;object-fit:cover;object-position:0 50%;border-radius:18px;margin:0 auto 16px;background:var(--line);box-shadow:0 14px 30px -18px #0009}
 .qref{display:block;width:fit-content;margin:4px auto 18px;padding:10px 22px;border-radius:14px;font-family:"LXGW WenKai TC",serif;font-size:clamp(22px,3.4vw,28px);background:color-mix(in srgb,var(--hl) 60%,transparent)}
@@ -154,7 +169,7 @@ button.pill{font-weight:500}
  </div></div>
 </div>
 <aside id="panel" aria-hidden="true" role="dialog" aria-labelledby="pTitle"></aside>
-<div id="dex" role="dialog" aria-modal="true" aria-label="花卉圖鑑"><div class="dhd"><h3>花卉圖鑑</h3><div class="meter"><span>已收集 <b id="gotN">0</b> / <span id="dexN"></span></span><span class="bar"><i id="gotBar"></i></span></div><button class="play" id="flowerGame">認花小遊戲</button><button class="x" id="dexX" aria-label="關閉">×</button></div><div class="grid" id="grid"></div></div>
+<div id="dex" role="dialog" aria-modal="true" aria-label="花卉圖鑑"><div class="dhd"><h3>花卉圖鑑</h3><div class="meter"><span>已收集 <b id="gotN">0</b> / <span id="dexN"></span></span><span class="bar"><i id="gotBar"></i></span></div><button class="play" id="flowerGame">認花小遊戲</button><button class="x" id="dexX" aria-label="關閉">×</button></div><div class="sortbar" id="sortbar" hidden><span><b>整理模式</b>：在每張卡下面點選這種花在哪一區（可以複選，再點一次取消）。會自動存在這台裝置。</span><button class="cta" id="sortOut">完成，產生結果</button></div><div class="rf" id="rf" role="group" aria-label="依區域篩選"></div><div class="grid" id="grid"></div></div>
 <div id="lb" role="dialog" aria-modal="true" aria-label="圖卡"><img id="lbImg" alt=""><div class="lbr"><button class="ghost" id="lbPrev" aria-label="上一張">‹</button><span id="lbCap"></span><button class="ghost" id="lbNext" aria-label="下一張">›</button></div></div>
 <div id="game" role="dialog" aria-modal="true"><div class="gbox" id="gbox"></div></div>
 
@@ -203,6 +218,12 @@ const FLOWERS=[
  ['hibiscus','朱槿','Hibiscus rosa-sinensis','賽40:8'],['eucharis','亞馬遜百合','Urceolina amazonica','太6:28']
 ].map(([id,name,latin,ref])=>({id,name,latin,ref}));
 const FL=Object.fromEntries(FLOWERS.map(f=>[f.id,f]));
+/* 每種花在哪一區：預設取自 REGIONS.cards；網址加 ?sort 進入整理模式，可在圖鑑裏自己歸類 */
+const SHORT={gofer:'歌斐',sol:'所羅門&書拉密',en:'隱基底',zion:'錫安大道'};
+const SORT=/[?&]sort\b/.test(location.search);
+const ASSIGN={};FLOWERS.forEach(f=>ASSIGN[f.id]=[]);REGIONS.forEach(r=>r.cards.forEach(c=>ASSIGN[c]&&ASSIGN[c].push(r.id)));
+if(SORT){try{const sv=JSON.parse(localStorage.getItem('garden-assign')||'null');if(sv)for(const k in sv)if(ASSIGN[k])ASSIGN[k]=sv[k].filter(id=>SHORT[id])}catch(e){}}
+const cardsOf=r=>FLOWERS.filter(f=>ASSIGN[f.id].includes(r.id)).map(f=>f.id);
 const MAP={x:.285,y:.092,w:.397,h:.632};   // 花園平面圖在示意圖中的範圍
 const WW=2400,WH=1697;
 
@@ -236,7 +257,7 @@ function openRegion(id){
   <div class="pics">${r.pics.map(p=>`<img src="img/${p}.jpg" alt="${esc(r.name)}實景照片" loading="lazy">`).join('')}</div>
   <h4>負擔・經文</h4>${r.verses.map(v=>`<p class="vs"><b>${esc(v[0])}</b>${esc(v[1])}</p>`).join('')}
   <h4>${r.book?'書報':'註解'}</h4>${r.notes.map(n=>`<p class="nt">${n[0]?`<b>${esc(n[0])}</b>`:''}${esc(n[1])}</p>`).join('')}${r.book?`<p class="src">${esc(r.book)}</p>`:''}
-  <h4>這一區的花</h4>${r.cards.map(c=>`<button class="fcard" data-f="${c}" aria-label="放大${esc(FL[c].name)}圖卡"><img src="flowers/${c}.jpg" alt="${esc(FL[c].name)}圖卡" loading="lazy"></button>`).join('')}
+  <h4>這一區的花</h4>${cardsOf(r).length?'':'<p class="nt" style="color:var(--mute)">這一區的花卉圖卡還在整理中。</p>'}${cardsOf(r).map(c=>`<button class="fcard" data-f="${c}" aria-label="放大${esc(FL[c].name)}圖卡"><img src="flowers/${c}.jpg" alt="${esc(FL[c].name)}圖卡" loading="lazy"></button>`).join('')}
   <p class="note">經文、註解與書報取自花園示意圖。點圖卡可以放大。</p></div>`;
  panel.classList.add('open');panel.setAttribute('aria-hidden','false');
  $('#px').addEventListener('click',closePanel);$('#px').focus();
@@ -298,11 +319,41 @@ function openLb(list,id){lbList=list;lbI=Math.max(0,list.indexOf(id));lbShow();$
 $('#lbPrev').addEventListener('click',e=>{e.stopPropagation();lbI=(lbI-1+lbList.length)%lbList.length;lbShow()});
 $('#lbNext').addEventListener('click',e=>{e.stopPropagation();lbI=(lbI+1)%lbList.length;lbShow()});
 $('#lb').addEventListener('click',e=>{if(e.target.id==='lb'||e.target.id==='lbImg')$('#lb').classList.remove('on')});
-$('#grid').innerHTML=FLOWERS.map((f,i)=>`<button class="dcard${got.has(f.id)?' got':''}" data-f="${f.id}" aria-label="${esc(f.name)}，打開圖卡"><img class="ph" src="flowers/${f.id}.jpg" alt="" loading="lazy"><span class="no">No.${String(i+1).padStart(2,'0')}</span><span class="stamp">已<br>收集</span><b>${esc(f.name)}</b><em>${esc(f.latin)}</em><small>${esc(f.ref)}</small></button>`).join('');
+let flt='all';
+const inFlt=f=>flt==='all'||(flt==='none'?!ASSIGN[f.id].length:ASSIGN[f.id].includes(flt));
+const tags=f=>SORT?REGIONS.map(r=>`<button class="rt" style="--c:${r.c}" data-r="${r.id}" aria-pressed="${ASSIGN[f.id].includes(r.id)}">${SHORT[r.id]}</button>`).join('')
+ :REGIONS.filter(r=>ASSIGN[f.id].includes(r.id)).map(r=>`<span style="--c:${r.c}">${SHORT[r.id]}</span>`).join('');
+function renderRf(){
+ const n=id=>FLOWERS.filter(f=>id==='all'||(id==='none'?!ASSIGN[f.id].length:ASSIGN[f.id].includes(id))).length;
+ const opts=[['all','全部',''],...REGIONS.map(r=>[r.id,SHORT[r.id],r.c]),...(SORT?[['none','未分類','#999']]:[])];
+ $('#rf').innerHTML=opts.map(([id,l,c])=>`<button data-flt="${id}" aria-pressed="${flt===id}"${c?` style="--c:${c}"`:''}>${c?'<i></i>':''}${l} <small>${n(id)}</small></button>`).join('');
+}
+function renderGrid(){
+ $('#grid').innerHTML=FLOWERS.map((f,i)=>inFlt(f)?`<div class="dcard${got.has(f.id)?' got':''}" data-f="${f.id}"><button class="open" aria-label="${esc(f.name)}，打開圖卡"><img class="ph" src="flowers/${f.id}.jpg" alt="" loading="lazy"><span class="no">No.${String(i+1).padStart(2,'0')}</span><span class="stamp">已<br>收集</span><b>${esc(f.name)}</b><em>${esc(f.latin)}</em><small>${esc(f.ref)}</small></button><div class="rtags">${tags(f)}</div></div>`:'').join('');
+ renderRf();
+}
+renderGrid();
+$('#rf').addEventListener('click',e=>{const b=e.target.closest('[data-flt]');if(!b)return;flt=b.dataset.flt;renderGrid();$('#grid').scrollTop=0});
+$('#grid').addEventListener('click',e=>{const b=e.target.closest('.rt');if(!b)return;e.stopPropagation();
+ const id=b.closest('.dcard').dataset.f,r=b.dataset.r,a=ASSIGN[id];
+ ASSIGN[id]=a.includes(r)?a.filter(x=>x!==r):REGIONS.map(x=>x.id).filter(x=>x===r||a.includes(x));
+ try{localStorage.setItem('garden-assign',JSON.stringify(ASSIGN))}catch(e){}
+ b.setAttribute('aria-pressed',ASSIGN[id].includes(r));renderRf();
+ if(flt!=='all'&&!inFlt(FL[id]))b.closest('.dcard').style.opacity=.45;
+});
+if(SORT){$('#sortbar').hidden=false;$('#dex').classList.add('on');
+ $('#sortOut').addEventListener('click',()=>{
+  const txt=[...REGIONS.map(r=>`${r.name}：${cardsOf(r).map(c=>FL[c].name).join('、')||'（無）'}`),`未分類：${FLOWERS.filter(f=>!ASSIGN[f.id].length).map(f=>f.name).join('、')||'（無）'}`].join('\n');
+  $('#gbox').innerHTML=`<h3>歸類結果</h3><p style="margin:8px 0 0;color:var(--mute)">按「複製」後，貼給 Claude，就會更新到網站上。</p><textarea class="out" id="outTxt" readonly>${esc(txt)}</textarea><div class="row"><button class="ghost" id="outBack">繼續整理</button><button class="cta" id="outCopy">複製</button></div>`;
+  $('#game').classList.add('on');
+  $('#outBack').addEventListener('click',endGame);
+  $('#outCopy').addEventListener('click',async()=>{const t=$('#outTxt');t.select();let ok=false;try{await navigator.clipboard.writeText(t.value);ok=true}catch(e){try{ok=document.execCommand('copy')}catch(e){}}$('#outCopy').textContent=ok?'已複製 ✓':'請長按文字全選複製'});
+ });
+}
 $('#dexN').textContent=FLOWERS.length;showGot();
 $('#dexBtn').addEventListener('click',()=>{closePanel();$('#dex').classList.add('on')});
 $('#dexX').addEventListener('click',()=>$('#dex').classList.remove('on'));
-document.addEventListener('click',e=>{const b=e.target.closest('.fcard,.dcard');if(!b)return;const inDex=!!b.closest('#grid');openLb(inDex?FLOWERS.map(f=>f.id):[...panel.querySelectorAll('.fcard')].map(x=>x.dataset.f),b.dataset.f)});
+document.addEventListener('click',e=>{const b=e.target.closest('.fcard,.open');if(!b)return;const inDex=!!b.closest('#grid');openLb(inDex?[...$('#grid').querySelectorAll('.dcard')].map(x=>x.dataset.f):[...panel.querySelectorAll('.fcard')].map(x=>x.dataset.f),b.closest('[data-f]').dataset.f)});
 /* 認花小遊戲：看照片猜花名、看花名找照片、看圖卡上的經文猜花 */
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const kind=f=>f.name.replace(/（.*?）/,'');
