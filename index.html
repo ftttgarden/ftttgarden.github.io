@@ -111,6 +111,9 @@ button.pill{font-weight:500}
 .rf button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .rf small{opacity:.7}
 .sortbar{flex:none;margin:0 max(3vw,16px) 12px;padding:10px 14px;border-radius:14px;background:color-mix(in srgb,var(--hl) 45%,var(--card));display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:14px;line-height:1.5}
+.howto{margin:12px 0 0;padding-left:1.3em;line-height:1.7;font-size:15px}.howto li{margin:0 0 8px}.howto code{background:color-mix(in srgb,var(--hl) 50%,transparent);padding:1px 6px;border-radius:6px;font-size:14px;word-break:break-all}
+.uplinks{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.uplinks a{display:inline-flex;align-items:center;gap:7px;min-height:42px;padding:8px 14px;border-radius:999px;border:1.5px solid var(--c);color:inherit;text-decoration:none;font-size:15px}.uplinks a i{width:10px;height:10px;border-radius:50%;background:var(--c)}.uplinks a:hover{background:color-mix(in srgb,var(--c) 15%,transparent)}
+.sortbar .ghost{min-height:40px;padding:8px 16px;font-size:15px}
 .sortbar .cta{min-height:40px;padding:8px 18px;font-size:15px}
 textarea.out{display:block;width:100%;min-height:240px;font:15px/1.7 "Noto Sans TC",sans-serif;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);margin:12px 0}
 /* flower game */
@@ -169,7 +172,7 @@ textarea.out{display:block;width:100%;min-height:240px;font:15px/1.7 "Noto Sans 
  </div></div>
 </div>
 <aside id="panel" aria-hidden="true" role="dialog" aria-labelledby="pTitle"></aside>
-<div id="dex" role="dialog" aria-modal="true" aria-label="花卉圖鑑"><div class="dhd"><h3>花卉圖鑑</h3><div class="meter"><span>已收集 <b id="gotN">0</b> / <span id="dexN"></span></span><span class="bar"><i id="gotBar"></i></span></div><button class="play" id="flowerGame">認花小遊戲</button><button class="x" id="dexX" aria-label="關閉">×</button></div><div class="sortbar" id="sortbar" hidden><span><b>整理模式</b>：在每張卡下面點選這種花在哪一區（可以複選，再點一次取消）。會自動存在這台裝置。</span><button class="cta" id="sortOut">完成，產生結果</button></div><div class="rf" id="rf" role="group" aria-label="依區域篩選"></div><div class="grid" id="grid"></div></div>
+<div id="dex" role="dialog" aria-modal="true" aria-label="花卉圖鑑"><div class="dhd"><h3>花卉圖鑑</h3><div class="meter"><span>已收集 <b id="gotN">0</b> / <span id="dexN"></span></span><span class="bar"><i id="gotBar"></i></span></div><button class="play" id="flowerGame">認花小遊戲</button><button class="x" id="dexX" aria-label="關閉">×</button></div><div class="sortbar" id="sortbar" hidden><span><b>整理模式</b>：在每張卡下面點選這種花在哪一區（可以複選，再點一次取消）。會自動存在這台裝置。</span><button class="ghost" id="addCard">＋ 新增圖卡</button><button class="cta" id="sortOut">完成，產生結果</button></div><div class="rf" id="rf" role="group" aria-label="依區域篩選"></div><div class="grid" id="grid"></div></div>
 <div id="lb" role="dialog" aria-modal="true" aria-label="圖卡"><img id="lbImg" alt=""><div class="lbr"><button class="ghost" id="lbPrev" aria-label="上一張">‹</button><span id="lbCap"></span><button class="ghost" id="lbNext" aria-label="下一張">›</button></div></div>
 <div id="game" role="dialog" aria-modal="true"><div class="gbox" id="gbox"></div></div>
 
@@ -218,6 +221,7 @@ const FLOWERS=[
  ['hibiscus','朱槿','Hibiscus rosa-sinensis','賽40:8'],['eucharis','亞馬遜百合','Urceolina amazonica','太6:28']
 ].map(([id,name,latin,ref])=>({id,name,latin,ref}));
 const FL=Object.fromEntries(FLOWERS.map(f=>[f.id,f]));
+const pic=f=>f.img||`flowers/${f.id}.jpg`;
 /* 每種花在哪一區：預設取自 REGIONS.cards；網址加 ?sort 進入整理模式，可在圖鑑裏自己歸類 */
 const SHORT={gofer:'歌斐',sol:'所羅門&書拉密',en:'隱基底',zion:'錫安大道',other:'7F&8F'};
 const OTHER={id:'other',name:'7F&8F',c:'#7d8a76',cards:[]};   // 7 樓和 8 樓的花
@@ -259,7 +263,7 @@ function openRegion(id){
   <div class="pics">${r.pics.map(p=>`<img src="img/${p}.jpg" alt="${esc(r.name)}實景照片" loading="lazy">`).join('')}</div>
   <h4>負擔・經文</h4>${r.verses.map(v=>`<p class="vs"><b>${esc(v[0])}</b>${esc(v[1])}</p>`).join('')}
   <h4>${r.book?'書報':'註解'}</h4>${r.notes.map(n=>`<p class="nt">${n[0]?`<b>${esc(n[0])}</b>`:''}${esc(n[1])}</p>`).join('')}${r.book?`<p class="src">${esc(r.book)}</p>`:''}
-  <h4>這一區的花</h4>${cardsOf(r).length?'':'<p class="nt" style="color:var(--mute)">這一區的花卉圖卡還在整理中。</p>'}${cardsOf(r).map(c=>`<button class="fcard" data-f="${c}" aria-label="放大${esc(FL[c].name)}圖卡"><img src="flowers/${c}.jpg" alt="${esc(FL[c].name)}圖卡" loading="lazy"></button>`).join('')}
+  <h4>這一區的花</h4>${cardsOf(r).length?'':'<p class="nt" style="color:var(--mute)">這一區的花卉圖卡還在整理中。</p>'}${cardsOf(r).map(c=>`<button class="fcard" data-f="${c}" aria-label="放大${esc(FL[c].name)}圖卡"><img src="${pic(FL[c])}" alt="${esc(FL[c].name)}圖卡" loading="lazy"></button>`).join('')}
   <p class="note">經文、註解與書報取自花園示意圖。點圖卡可以放大。</p></div>`;
  panel.classList.add('open');panel.setAttribute('aria-hidden','false');
  $('#px').addEventListener('click',closePanel);$('#px').focus();
@@ -315,8 +319,8 @@ let lbList=[],lbI=0;
 const got=new Set();try{JSON.parse(localStorage.getItem('garden-got')||'[]').forEach(id=>FL[id]&&got.add(id))}catch(e){}
 function showGot(){$('#gotN').textContent=got.size;$('#gotBar').style.width=got.size/FLOWERS.length*100+'%'}
 function collect(id){if(got.has(id))return;got.add(id);try{localStorage.setItem('garden-got',JSON.stringify([...got]))}catch(e){}
- const c=document.querySelector(`.dcard[data-f="${id}"]`);if(c)c.classList.add('got');showGot()}
-function lbShow(){const f=FL[lbList[lbI]];$('#lbImg').src=`flowers/${f.id}.jpg`;$('#lbImg').alt=`${f.name}圖卡`;$('#lbCap').textContent=`${f.name}（${lbI+1} / ${lbList.length}）`;collect(f.id)}
+ const c=document.querySelector(`.dcard[data-f="${CSS.escape(id)}"]`);if(c)c.classList.add('got');showGot()}
+function lbShow(){const f=FL[lbList[lbI]];$('#lbImg').src=pic(f);$('#lbImg').alt=`${f.name}圖卡`;$('#lbCap').textContent=`${f.name}（${lbI+1} / ${lbList.length}）`;collect(f.id)}
 function openLb(list,id){lbList=list;lbI=Math.max(0,list.indexOf(id));lbShow();$('#lb').classList.add('on');$('#lbNext').focus()}
 $('#lbPrev').addEventListener('click',e=>{e.stopPropagation();lbI=(lbI-1+lbList.length)%lbList.length;lbShow()});
 $('#lbNext').addEventListener('click',e=>{e.stopPropagation();lbI=(lbI+1)%lbList.length;lbShow()});
@@ -331,7 +335,7 @@ function renderRf(){
  $('#rf').innerHTML=opts.map(([id,l,c])=>`<button data-flt="${id}" aria-pressed="${flt===id}"${c?` style="--c:${c}"`:''}>${c?'<i></i>':''}${l} <small>${n(id)}</small></button>`).join('');
 }
 function renderGrid(){
- $('#grid').innerHTML=FLOWERS.map((f,i)=>inFlt(f)?`<div class="dcard${got.has(f.id)?' got':''}" data-f="${f.id}"><button class="open" aria-label="${esc(f.name)}，打開圖卡"><img class="ph" src="flowers/${f.id}.jpg" alt="" loading="lazy"><span class="no">No.${String(i+1).padStart(2,'0')}</span><span class="stamp">已<br>收集</span><b>${esc(f.name)}</b><em>${esc(f.latin)}</em><small>${esc(f.ref)}</small></button><div class="rtags">${tags(f)}</div></div>`:'').join('');
+ $('#grid').innerHTML=FLOWERS.map((f,i)=>inFlt(f)?`<div class="dcard${got.has(f.id)?' got':''}" data-f="${f.id}"><button class="open" aria-label="${esc(f.name)}，打開圖卡"><img class="ph" src="${pic(f)}" alt="" loading="lazy"><span class="no">No.${String(i+1).padStart(2,'0')}</span><span class="stamp">已<br>收集</span><b>${esc(f.name)}</b><em>${esc(f.latin)}</em><small>${esc(f.ref)}</small></button><div class="rtags">${tags(f)}</div></div>`:'').join('');
  renderRf();
 }
 renderGrid();
@@ -364,16 +368,16 @@ const decoys=ans=>{const used=new Set([kind(ans)]),out=[];for(const f of shuffle
 let fq=[],fi=0,fs=0,fr=[];
 function startFlowerGame(){
  fq=shuffle(FLOWERS).slice(0,8).map((f,i)=>({f,t:['photo','name','ref'][i%3],o:decoys(f)}));
- fq.forEach(q=>{if(q.t==='ref'&&refN[q.f.ref]>1)q.t='photo'});fq=shuffle(fq);
+ fq.forEach(q=>{if(q.t==='ref'&&(!q.f.ref||refN[q.f.ref]>1))q.t='photo'});fq=shuffle(fq);
  fi=0;fs=0;fr=[];$('#game').classList.add('on');fAsk();
 }
 const fdots=()=>`<div class="dots">${fq.map((_,i)=>`<i class="${fr[i]===true?'ok':fr[i]===false?'no':i===fi?'cur':''}"></i>`).join('')}</div>`;
 function fAsk(){
  const q=fq[fi],lead={photo:'這是什麼花？',name:'哪一張是這種花？',ref:'哪一種花的圖卡上寫着這處經文或書報？'}[q.t];
- const body=q.t==='photo'?`<img class="fq" src="flowers/${q.f.id}.jpg" alt="花的照片">`
+ const body=q.t==='photo'?`<img class="fq" src="${pic(q.f)}" alt="花的照片">`
   :q.t==='name'?`<span class="qref">${esc(q.f.name)}</span>`:`<span class="qref">${esc(q.f.ref)}</span>`;
  const opts=q.t==='name'
-  ?`<div class="popts">${q.o.map(f=>`<button class="popt" data-f="${f.id}" aria-label="選項照片"><img src="flowers/${f.id}.jpg" alt=""></button>`).join('')}</div>`
+  ?`<div class="popts">${q.o.map(f=>`<button class="popt" data-f="${f.id}" aria-label="選項照片"><img src="${pic(f)}" alt=""></button>`).join('')}</div>`
   :`<div class="opts">${q.o.map(f=>`<button class="opt" style="--c:var(--leaf)" data-f="${f.id}"><i></i>${esc(f.name)}</button>`).join('')}</div>`;
  $('#gbox').innerHTML=`<h3>認花小遊戲</h3><div style="color:var(--mute)">第 ${fi+1} / ${fq.length} 題：${lead}</div>${fdots()}${body}${opts}
   <div class="fb" id="fb" aria-live="polite"></div><div class="row" id="row"><button class="ghost" id="quit">離開</button></div>`;
@@ -383,9 +387,9 @@ function fAsk(){
 function fPick(b){
  if(fr[fi]!==undefined)return;
  const q=fq[fi],ok=b.dataset.f===q.f.id;fr[fi]=ok;if(ok){fs++;collect(q.f.id)}
- b.classList.add(ok?'right':'wrong');$('#gbox').querySelector(`[data-f="${q.f.id}"]`).classList.add('right');
+ b.classList.add(ok?'right':'wrong');$('#gbox').querySelector(`[data-f="${CSS.escape(q.f.id)}"]`).classList.add('right');
  if(q.t==='name')$('#gbox').querySelectorAll('.popt').forEach(p=>p.insertAdjacentHTML('beforeend',`<span>${esc(FL[p.dataset.f].name)}</span>`));
- $('#fb').innerHTML=(ok?'答對了！蓋上收集章 🌸':`是「${esc(q.f.name)}」喔。`)+` <span style="font-weight:400;color:var(--mute)">${esc(q.f.latin)}・${esc(q.f.ref)}</span>`;
+ $('#fb').innerHTML=(ok?'答對了！蓋上收集章 🌸':`是「${esc(q.f.name)}」喔。`)+` <span style="font-weight:400;color:var(--mute)">${esc([q.f.latin,q.f.ref].filter(Boolean).join('・'))}</span>`;
  $('#gbox').querySelector('.dots').outerHTML=fdots();
  const nx=document.createElement('button');nx.className='cta';nx.textContent=fi<fq.length-1?'下一題':'看結果';
  nx.addEventListener('click',()=>{fi++;fi<fq.length?fAsk():fFinish()});$('#row').appendChild(nx);nx.focus();
@@ -402,6 +406,38 @@ function fFinish(){
  if(fs>=6)petals(fs*10);
 }
 $('#flowerGame').addEventListener('click',startFlowerGame);
+/* 新增圖卡：把照片上傳到 GitHub 的 flowers/new 資料夾（可放在區域子資料夾），網站自動讀 cards.json 加進圖鑑。
+   檔名：花名.jpg 或 花名_學名_經文.jpg */
+const NEWDIR='flowers/new/',REPO='https://github.com/ftttgarden/ftttgarden.github.io';
+const byShort=Object.fromEntries(Object.entries(SHORT).map(([k,v])=>[v,k]));
+fetch('cards.json',{cache:'no-cache'}).then(r=>r.ok?r.json():[]).then(list=>{
+ let added=0;
+ for(const path of list){
+  if(!path)continue;const rel=path.replace(/^\//,'');if(!rel.startsWith(NEWDIR))continue;
+  const parts=rel.slice(NEWDIR.length).split('/'),file=parts.pop(),base=file.replace(/\.[^.]+$/,'');
+  const [name,latin='',ref='']=base.split(/[_＿]/).map(t=>t.trim());if(!name)continue;
+  const id='n-'+base.replace(/["'<>&\\]/g,'');if(FL[id])continue;
+  const f={id,name,latin,ref,img:encodeURI(rel)};
+  FLOWERS.push(f);FL[id]=f;refN[ref]=(refN[ref]||0)+1;
+  ASSIGN[id]=parts.map(d=>byShort[d]).filter(Boolean);added++;
+ }
+ if(!added)return;
+ if(SORT){try{const sv=JSON.parse(localStorage.getItem('garden-assign')||'null');if(sv)for(const k in sv)if(k.startsWith('n-')&&ASSIGN[k])ASSIGN[k]=sv[k].filter(id=>SHORT[id])}catch(e){}}
+ try{JSON.parse(localStorage.getItem('garden-got')||'[]').forEach(id=>FL[id]&&got.add(id))}catch(e){}
+ renderGrid();$('#dexN').textContent=FLOWERS.length;showGot();
+}).catch(()=>{});
+if(SORT)$('#addCard').addEventListener('click',()=>{
+ const up=d=>`${REPO}/upload/main/${encodeURI(NEWDIR+(d?d+'/':''))}`;
+ $('#gbox').innerHTML=`<h3>新增圖卡</h3>
+  <ol class="howto"><li>把花的照片<b>改好檔名</b>：<br><code>花名.jpg</code>，或寫完整一點 <code>花名_學名_經文.jpg</code><br><small>例：美人蕉_Canna indica_詩1：3.jpg（經文的冒號請用全形「：」）</small></li>
+  <li>點下面這一區的按鈕，會打開 GitHub 上傳頁（要先登入 GitHub）。</li>
+  <li>把照片拖進去，按最下面綠色的 <b>Commit changes</b>。</li>
+  <li>等 1～2 分鐘，重新整理這一頁，新圖卡就會出現在圖鑑裏。</li></ol>
+  <div class="uplinks">${CATS.map(r=>`<a href="${up(SHORT[r.id])}" target="_blank" rel="noopener" style="--c:${r.c}"><i></i>${esc(SHORT[r.id])}</a>`).join('')}<a href="${up('')}" target="_blank" rel="noopener" style="--c:#999"><i></i>還不確定在哪一區</a></div>
+  <p style="margin:12px 0 0;color:var(--mute);font-size:14px">要刪掉或換照片：到 <a href="${REPO}/tree/main/${NEWDIR}" target="_blank" rel="noopener">GitHub 的 flowers/new 資料夾</a>，點那張照片，右上角「⋯」→ Delete file。</p>
+  <div class="row"><button class="ghost" id="addBack">回到圖鑑</button></div>`;
+ $('#game').classList.add('on');$('#addBack').addEventListener('click',endGame);
+});
 addEventListener('keydown',e=>{if(!$('#lb').classList.contains('on'))return;if(e.key==='ArrowRight')$('#lbNext').click();if(e.key==='ArrowLeft')$('#lbPrev').click()},true);
 
 }

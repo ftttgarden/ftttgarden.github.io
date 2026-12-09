@@ -1,0 +1,3 @@
+---
+---
+[{% for f in site.static_files %}{% if f.path contains '/flowers/new/' %}{% assign e = f.extname | downcase %}{% if e == '.jpg' or e == '.jpeg' or e == '.png' or e == '.webp' or e == '.gif' %}{{ f.path | jsonify }},{% endif %}{% endif %}{% endfor %}null]
