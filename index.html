@@ -219,9 +219,11 @@ const FLOWERS=[
 ].map(([id,name,latin,ref])=>({id,name,latin,ref}));
 const FL=Object.fromEntries(FLOWERS.map(f=>[f.id,f]));
 /* 每種花在哪一區：預設取自 REGIONS.cards；網址加 ?sort 進入整理模式，可在圖鑑裏自己歸類 */
-const SHORT={gofer:'歌斐',sol:'所羅門&書拉密',en:'隱基底',zion:'錫安大道'};
+const SHORT={gofer:'歌斐',sol:'所羅門&書拉密',en:'隱基底',zion:'錫安大道',other:'其他'};
+const OTHER={id:'other',name:'其他',c:'#7d8a76',cards:[]};   // 不屬於四區的花
+const CATS=[...REGIONS,OTHER];
 const SORT=/[?&]sort\b/.test(location.search);
-const ASSIGN={};FLOWERS.forEach(f=>ASSIGN[f.id]=[]);REGIONS.forEach(r=>r.cards.forEach(c=>ASSIGN[c]&&ASSIGN[c].push(r.id)));
+const ASSIGN={};FLOWERS.forEach(f=>ASSIGN[f.id]=[]);CATS.forEach(r=>r.cards.forEach(c=>ASSIGN[c]&&ASSIGN[c].push(r.id)));
 if(SORT){try{const sv=JSON.parse(localStorage.getItem('garden-assign')||'null');if(sv)for(const k in sv)if(ASSIGN[k])ASSIGN[k]=sv[k].filter(id=>SHORT[id])}catch(e){}}
 const cardsOf=r=>FLOWERS.filter(f=>ASSIGN[f.id].includes(r.id)).map(f=>f.id);
 const MAP={x:.285,y:.092,w:.397,h:.632};   // 花園平面圖在示意圖中的範圍
@@ -321,11 +323,11 @@ $('#lbNext').addEventListener('click',e=>{e.stopPropagation();lbI=(lbI+1)%lbList
 $('#lb').addEventListener('click',e=>{if(e.target.id==='lb'||e.target.id==='lbImg')$('#lb').classList.remove('on')});
 let flt='all';
 const inFlt=f=>flt==='all'||(flt==='none'?!ASSIGN[f.id].length:ASSIGN[f.id].includes(flt));
-const tags=f=>SORT?REGIONS.map(r=>`<button class="rt" style="--c:${r.c}" data-r="${r.id}" aria-pressed="${ASSIGN[f.id].includes(r.id)}">${SHORT[r.id]}</button>`).join('')
- :REGIONS.filter(r=>ASSIGN[f.id].includes(r.id)).map(r=>`<span style="--c:${r.c}">${SHORT[r.id]}</span>`).join('');
+const tags=f=>SORT?CATS.map(r=>`<button class="rt" style="--c:${r.c}" data-r="${r.id}" aria-pressed="${ASSIGN[f.id].includes(r.id)}">${SHORT[r.id]}</button>`).join('')
+ :CATS.filter(r=>ASSIGN[f.id].includes(r.id)).map(r=>`<span style="--c:${r.c}">${SHORT[r.id]}</span>`).join('');
 function renderRf(){
  const n=id=>FLOWERS.filter(f=>id==='all'||(id==='none'?!ASSIGN[f.id].length:ASSIGN[f.id].includes(id))).length;
- const opts=[['all','全部',''],...REGIONS.map(r=>[r.id,SHORT[r.id],r.c]),...(SORT?[['none','未分類','#999']]:[])];
+ const opts=[['all','全部',''],...CATS.map(r=>[r.id,SHORT[r.id],r.c]),...(SORT?[['none','未分類','#999']]:[])];
  $('#rf').innerHTML=opts.map(([id,l,c])=>`<button data-flt="${id}" aria-pressed="${flt===id}"${c?` style="--c:${c}"`:''}>${c?'<i></i>':''}${l} <small>${n(id)}</small></button>`).join('');
 }
 function renderGrid(){
@@ -336,14 +338,14 @@ renderGrid();
 $('#rf').addEventListener('click',e=>{const b=e.target.closest('[data-flt]');if(!b)return;flt=b.dataset.flt;renderGrid();$('#grid').scrollTop=0});
 $('#grid').addEventListener('click',e=>{const b=e.target.closest('.rt');if(!b)return;e.stopPropagation();
  const id=b.closest('.dcard').dataset.f,r=b.dataset.r,a=ASSIGN[id];
- ASSIGN[id]=a.includes(r)?a.filter(x=>x!==r):REGIONS.map(x=>x.id).filter(x=>x===r||a.includes(x));
+ ASSIGN[id]=a.includes(r)?a.filter(x=>x!==r):CATS.map(x=>x.id).filter(x=>x===r||a.includes(x));
  try{localStorage.setItem('garden-assign',JSON.stringify(ASSIGN))}catch(e){}
  b.setAttribute('aria-pressed',ASSIGN[id].includes(r));renderRf();
  if(flt!=='all'&&!inFlt(FL[id]))b.closest('.dcard').style.opacity=.45;
 });
 if(SORT){$('#sortbar').hidden=false;$('#dex').classList.add('on');
  $('#sortOut').addEventListener('click',()=>{
-  const txt=[...REGIONS.map(r=>`${r.name}：${cardsOf(r).map(c=>FL[c].name).join('、')||'（無）'}`),`未分類：${FLOWERS.filter(f=>!ASSIGN[f.id].length).map(f=>f.name).join('、')||'（無）'}`].join('\n');
+  const txt=[...CATS.map(r=>`${r.name}：${cardsOf(r).map(c=>FL[c].name).join('、')||'（無）'}`),`未分類：${FLOWERS.filter(f=>!ASSIGN[f.id].length).map(f=>f.name).join('、')||'（無）'}`].join('\n');
   $('#gbox').innerHTML=`<h3>歸類結果</h3><p style="margin:8px 0 0;color:var(--mute)">按「複製」後，貼給 Claude，就會更新到網站上。</p><textarea class="out" id="outTxt" readonly>${esc(txt)}</textarea><div class="row"><button class="ghost" id="outBack">繼續整理</button><button class="cta" id="outCopy">複製</button></div>`;
   $('#game').classList.add('on');
   $('#outBack').addEventListener('click',endGame);
