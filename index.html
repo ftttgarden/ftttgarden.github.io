@@ -219,8 +219,8 @@ const FLOWERS=[
 ].map(([id,name,latin,ref])=>({id,name,latin,ref}));
 const FL=Object.fromEntries(FLOWERS.map(f=>[f.id,f]));
 /* 每種花在哪一區：預設取自 REGIONS.cards；網址加 ?sort 進入整理模式，可在圖鑑裏自己歸類 */
-const SHORT={gofer:'歌斐',sol:'所羅門&書拉密',en:'隱基底',zion:'錫安大道',other:'其他'};
-const OTHER={id:'other',name:'其他',c:'#7d8a76',cards:[]};   // 不屬於四區的花
+const SHORT={gofer:'歌斐',sol:'所羅門&書拉密',en:'隱基底',zion:'錫安大道',other:'7F&8F'};
+const OTHER={id:'other',name:'7F&8F',c:'#7d8a76',cards:[]};   // 7 樓和 8 樓的花
 const CATS=[...REGIONS,OTHER];
 const SORT=/[?&]sort\b/.test(location.search);
 const ASSIGN={};FLOWERS.forEach(f=>ASSIGN[f.id]=[]);CATS.forEach(r=>r.cards.forEach(c=>ASSIGN[c]&&ASSIGN[c].push(r.id)));
