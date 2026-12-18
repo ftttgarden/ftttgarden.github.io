@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>園藝組交接手冊</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="../favicon.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="園藝組交接手冊">
+<meta name="theme-color" content="#3f5348">
+<meta name="claude:search" content="園藝組的交接手冊，做成書架的樣子：澆花、拔草、盆栽移植、花園佈置、施肥、綁花、大型活動前預備等每一項工作是一本自己的書。第一頁寫這項工作怎麼做（時間、人位、方法、注意事項），左上角標示哪一期寫的，後面每一頁記錄一次的日期、記錄人、「改進」、「蒙恩」和附件；可以新增、複製，整本輸出成圖檔或 PDF，內容自動存下並和其他人共用。也可稱為園藝服事紀錄本、花園照顧手冊。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700&family=Noto+Sans+TC:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--desk:light-dark(#dff3ef,#10282a);--cover:light-dark(#8fd0c6,#1d4a47);--hd:light-dark(#16403c,#dff3ef);
+--paper:light-dark(#ffffff,#172022);--ink:light-dark(#1b2b2a,#e6efed);--mute:light-dark(#5f7470,#97aba7);
+--line:light-dark(#dcebe8,#2b3a3b);--imp:light-dark(#e2694f,#f59a85);--grace:light-dark(#1d8f86,#5fd0c4);
+--pri:light-dark(#1d8f86,#5fd0c4);--onpri:light-dark(#fff,#0d2422);--btn:light-dark(#fff,#1f2b2c)}
+:root[data-pal=sky]{--desk:light-dark(#e3f1fb,#0f2233);--cover:light-dark(#9ccbef,#1e3f5e);--hd:light-dark(#133a5c,#e3f1fb);--pri:light-dark(#2f7fc1,#7cbcf0);--imp:light-dark(#e0604c,#f59a85);--grace:light-dark(#2f7fc1,#7cbcf0)}
+:root[data-pal=sakura]{--desk:light-dark(#fcebef,#2a1419);--cover:light-dark(#f3b9c7,#5a2a37);--hd:light-dark(#5a2233,#fcebef);--pri:light-dark(#c9577a,#f29bb5);--imp:light-dark(#c9577a,#f29bb5);--grace:light-dark(#2f8f84,#6fd0c4)}
+:root[data-pal=lemon]{--desk:light-dark(#fdf6d8,#26210d);--cover:light-dark(#f2d975,#5a4a14);--hd:light-dark(#4a3a08,#fdf6d8);--pri:light-dark(#a67c0c,#f2d975);--imp:light-dark(#d9642f,#f5a07a);--grace:light-dark(#2f8f86,#6fd0c4)}
+:root[data-pal=lavender]{--desk:light-dark(#efecfb,#1b1830);--cover:light-dark(#c4b9ee,#3d3570);--hd:light-dark(#2d2660,#efecfb);--pri:light-dark(#6a5acd,#b3a8f5);--imp:light-dark(#d8607e,#f29bb0);--grace:light-dark(#2f8f84,#6fd0c4)}
+:root[data-pal=sprout]{--desk:light-dark(#eaf5e0,#16230f);--cover:light-dark(#b6dc94,#36522a);--hd:light-dark(#24401a,#eaf5e0);--pri:light-dark(#4f8a2b,#a6d97f);--imp:light-dark(#d9693f,#f5a07a);--grace:light-dark(#3a8a66,#7fd1ac)}
+:root[data-pal=oat]{--desk:light-dark(#ece4d8,#221d18);--cover:light-dark(#c9b49a,#4a3d30);--paper:light-dark(#fbf8f3,#1f1b17);--hd:light-dark(#3d3128,#ece4d8);--pri:light-dark(#8a6a4f,#d1b598);--imp:light-dark(#b5654a,#e9a189);--grace:light-dark(#6f8a7a,#a3c4b1)}
+:root[data-pal=mist]{--desk:light-dark(#e3e7ea,#171c20);--cover:light-dark(#a9b8c4,#34434f);--paper:light-dark(#fafbfb,#1a1f23);--hd:light-dark(#2a3640,#e3e7ea);--pri:light-dark(#5d7488,#a9c0d4);--imp:light-dark(#b07a6e,#e0aa9e);--grace:light-dark(#5d7488,#a9c0d4)}
+:root[data-pal=sage]{--desk:light-dark(#e4e8df,#191d17);--cover:light-dark(#a9b8a0,#3a4636);--paper:light-dark(#fbfbf7,#1b1f1a);--hd:light-dark(#2c3628,#e4e8df);--pri:light-dark(#5f735a,#a9c2a2);--imp:light-dark(#b5764f,#e3a985);--grace:light-dark(#5f735a,#a9c2a2)}
+:root[data-pal=rose]{--desk:light-dark(#efe3e0,#221819);--cover:light-dark(#c9a3a0,#553a3b);--paper:light-dark(#fdf9f7,#211a1b);--hd:light-dark(#3e2729,#efe3e0);--pri:light-dark(#9a5f63,#dba3a7);--imp:light-dark(#9a5f63,#dba3a7);--grace:light-dark(#6f8a80,#a6c6bb)}
+:root[data-pal=forest]{--desk:light-dark(#e9e5da,#161b17);--cover:light-dark(#3f5348,#2b3a31);--paper:light-dark(#fbf8f1,#1b201c);--hd:light-dark(#26302a,#e9e5da);--pri:light-dark(#3f5348,#a9c4b3);--imp:light-dark(#a8653f,#e3a47f);--grace:light-dark(#3f5348,#a9c4b3)}
+:root[data-pal=smoke]{--desk:light-dark(#e6e4df,#1c1c1a);--cover:light-dark(#8c8a85,#46443f);--paper:light-dark(#fbfaf7,#1f1f1d);--hd:light-dark(#2e2d2a,#e6e4df);--pri:light-dark(#b08d2f,#e0bf5f);--imp:light-dark(#b3614a,#e9a08a);--grace:light-dark(#5f7a78,#a2c0be);--onpri:light-dark(#2e2d2a,#1c1c1a)}
+.pal i{width:1px;height:18px;background:var(--cover);margin:0 6px}
+.pal{display:flex;flex-wrap:wrap;align-items:center;gap:2px;width:100%;font-size:13px}
+.pal span{margin-right:4px}
+.pal button{width:22px;height:22px;min-height:0;padding:0;margin:5px;border-radius:50%;border:1.5px solid var(--btn);box-shadow:0 0 0 1px var(--cover);position:relative}
+.pal button::after{content:"";position:absolute;inset:-6px}
+.pal button[aria-pressed=true]{box-shadow:0 0 0 2px var(--hd)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--desk);color:var(--ink);font:16px/1.65 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3{font-family:"Noto Serif TC","Songti TC",serif;line-height:1.15;margin:0}
+header{max-width:1180px;margin:0 auto;padding:22px max(16px,4vw) 14px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;color:var(--hd)}
+header h1{font-size:clamp(26px,4vw,38px);flex:1 1 auto}
+header p{margin:0;opacity:.8;font-size:14px;width:100%}
+button{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--btn);color:var(--ink);cursor:pointer}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--grace);outline-offset:2px}
+header button{background:var(--pri);color:var(--onpri);border:0;font-weight:500}
+header .ghost{background:var(--btn);color:var(--hd);border:1px solid var(--cover)}
+.book{max-width:1180px;margin:0 auto;padding:0 max(12px,3vw) 20px}
+.cover{background:var(--cover);border-radius:14px;padding:10px;box-shadow:0 18px 40px color-mix(in srgb,var(--pri) 20%,transparent)}
+.pages{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;border-radius:6px;background:var(--paper);scrollbar-width:none}
+.pages::-webkit-scrollbar{display:none}
+.page{flex:0 0 100%;scroll-snap-align:start;height:clamp(540px,76vh,820px);overflow-y:auto;padding:clamp(20px,4vw,44px) clamp(18px,4vw,48px) 20px;position:relative;background:var(--paper)}
+@media(min-width:900px){.page{flex-basis:50%}.page:nth-child(even){scroll-snap-align:none;box-shadow:inset 18px 0 22px -18px color-mix(in srgb,var(--pri) 20%,transparent)}.page:nth-child(odd){box-shadow:inset -18px 0 22px -18px color-mix(in srgb,var(--pri) 20%,transparent)}}
+.num{margin-top:36px;text-align:center;font-size:13px;color:var(--mute)}
+.kicker{font-size:14px;color:var(--mute);margin-bottom:6px}
+.head{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.head .kicker{margin:0}
+.term{width:5.2em;flex:none;text-align:center;font-weight:700;font-size:16px;letter-spacing:.04em;text-transform:uppercase;color:var(--onpri);background:var(--pri);border:0;border-radius:8px;padding:6px 4px;min-height:36px}
+.term::placeholder{color:color-mix(in srgb,var(--onpri) 70%,transparent);font-weight:500}
+.vol .tm{font-size:12px;font-weight:700;color:var(--onpri);background:var(--pri);border-radius:6px;padding:2px 8px;letter-spacing:.04em}
+.page h2{font-size:clamp(28px,3.4vw,40px);margin-bottom:18px}
+textarea,input{font:inherit;color:var(--ink);background:transparent;border:0;width:100%;resize:none;padding:4px 0;border-radius:4px}
+textarea{background-image:linear-gradient(transparent calc(1.65em - 1px),var(--line) 0);background-size:100% 1.65em;line-height:1.65em;min-height:6.6em;overflow:hidden}
+input{border-bottom:1px solid var(--line);font-size:16px}
+#intro{min-height:20em}
+.title{font-family:"Noto Serif TC",serif;font-size:clamp(24px,3vw,32px);font-weight:700;border-bottom:2px solid var(--ink);margin-bottom:14px}
+.meta{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 18px;margin-bottom:20px}
+label{font-size:13px;color:var(--mute);display:block}
+.sec{margin-top:18px}
+.sec h3{font-size:22px;display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.sec h3 i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.imp h3{color:var(--imp)}.imp i{background:var(--imp)}
+.grace h3{color:var(--grace)}.grace i{background:var(--grace)}
+.hint{font-size:13px;color:var(--mute);margin:0 0 4px}
+.toc{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.act{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:6px;min-height:104px;padding:14px 16px;text-align:start;border-radius:12px;border:1px solid var(--line);background:var(--paper);box-shadow:0 2px 0 var(--line);line-height:1.35}
+.act b{font-family:"Noto Serif TC",serif;font-size:18px;font-weight:700;overflow-wrap:anywhere}
+.act small{font-size:13px;color:var(--mute)}
+.act:hover{border-color:var(--imp)}
+.act.new{border:1.5px dashed var(--imp);color:var(--imp);background:transparent;box-shadow:none;justify-content:center;align-items:center;font-weight:500}
+.empty{color:var(--mute);border:1px dashed var(--line);border-radius:10px;padding:22px;text-align:center}
+.del{margin-top:28px;font-size:14px;color:var(--mute);background:transparent}
+.del.sure{color:var(--onpri);background:var(--imp);border-color:var(--imp)}
+nav{max-width:1180px;margin:0 auto;padding:6px max(16px,4vw) 30px;display:flex;gap:10px;align-items:center;justify-content:center;color:var(--hd)}
+nav span{min-width:7em;text-align:center;font-size:15px}
+#status{font-size:13px;opacity:.85;text-align:center;color:var(--hd);padding:0 16px 24px}
+.shelf{max-width:1180px;margin:0 auto;padding:4px max(16px,4vw) 30px;display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:18px}
+.vol{position:relative;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;gap:10px;min-height:200px;padding:18px 16px 16px 30px;text-align:start;border:0;border-radius:6px 12px 12px 6px;background:var(--paper);color:var(--ink);box-shadow:0 2px 0 var(--line),0 12px 24px color-mix(in srgb,var(--pri) 18%,transparent);line-height:1.3}
+.vol::before{content:"";position:absolute;left:0;top:0;bottom:0;width:14px;border-radius:6px 0 0 6px;background:var(--pri)}
+.vol::after{content:"";position:absolute;left:14px;top:0;bottom:0;width:3px;background:color-mix(in srgb,var(--pri) 35%,transparent)}
+.vol b{font-family:"Noto Serif TC",serif;font-size:21px;font-weight:700;overflow-wrap:anywhere}
+.vol small{font-size:13px;color:var(--mute)}
+.vol:hover{transform:translateY(-3px)}
+.vol.new{background:transparent;border:2px dashed var(--cover);box-shadow:none;color:var(--hd);align-items:center;justify-content:center;font-weight:500;padding-left:16px}
+.vol.new::before,.vol.new::after{display:none}
+.bar{max-width:1180px;margin:0 auto;padding:0 max(16px,4vw) 14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;color:var(--hd)}
+.bar h2{font-size:clamp(22px,3vw,30px);flex:1 1 12em}
+.bar .ghost{background:var(--btn);color:var(--hd);border:1px solid var(--cover)}
+.bar .pri{background:var(--pri);color:var(--onpri);border:0;font-weight:500}
+#guide{min-height:16em}
+[hidden]{display:none!important}
+.files h3{color:var(--hd);font-size:20px}
+.flist{list-style:none;padding:0;margin:6px 0 8px;display:grid;gap:8px}
+.flist li{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:6px 8px 6px 10px}
+.flist a{flex:1;color:var(--ink);overflow-wrap:anywhere;min-height:32px;display:flex;align-items:center;gap:10px}
+.flist img{width:44px;height:44px;object-fit:cover;border-radius:6px;flex:none}
+.flist button{min-height:36px;padding:0 10px;font-size:13px;color:var(--mute);background:transparent}
+.up{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;border:1.5px dashed var(--pri);color:var(--pri);cursor:pointer;font-size:15px}
+.up:focus-within{outline:3px solid var(--grace)}
+.upmsg{font-size:13px;color:var(--mute);margin-left:10px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:28px}
+.tools .del{margin-top:0}
+.copy{font-size:14px;color:var(--hd);background:transparent;border-color:var(--cover)}
+#exportBox{position:absolute;left:-10000px;top:0;width:794px;background:#fff;color:#1b1b1b}
+.xp{padding:56px 60px;font:16px/1.7 "Noto Sans TC",sans-serif;background:#fff;color:#1b1b1b}
+.xp h1{font-family:"Noto Serif TC",serif;font-size:34px;margin:0 0 4px}
+.xp h2{font-family:"Noto Serif TC",serif;font-size:24px;margin:0 0 6px}
+.xp h3{font-size:18px;margin:18px 0 4px}
+.xp .k{font-size:13px;color:#666;display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.xp .xt{color:#fff;font-size:15px;padding:3px 10px;border-radius:6px;letter-spacing:.04em}
+.xp p{white-space:pre-wrap;margin:0;border-top:1px solid #e5e5e5;padding-top:6px}
+.xp .bar2{height:6px;margin:10px 0 18px;border-radius:3px}
+@media(prefers-reduced-motion:reduce){.pages{scroll-behavior:auto}.vol:hover{transform:none}}
+</style>
+<script>try{const p=localStorage.getItem('garden-handbook-palette');document.documentElement.dataset.pal=p||'forest'}catch(e){}</script>
+</head>
+<body>
+<header>
+  <h1>園藝組交接手冊</h1>
+  <div class="pal" id="pal" role="group" aria-label="配色"><span>配色</span></div>
+  <p>園藝組每一項工作是一本自己的交接手冊：第一頁是交接說明，後面記下每一次的「改進」和「蒙恩」。內容自動儲存，大家看到的是同一套。</p>
+</header>
+
+<div id="shelfView">
+  <div class="shelf" id="shelf"></div>
+</div>
+
+<div id="bookView" hidden>
+  <div class="bar">
+    <button class="ghost" id="backBtn">‹ 回書架</button>
+    <h2 id="bookName">工作</h2>
+    <button class="ghost" id="tocBtn">所有記錄</button>
+    <button class="ghost" id="pngBtn" hidden>輸出圖檔</button>
+    <button class="ghost" id="pdfBtn" hidden>輸出 PDF</button>
+    <button class="pri" id="addRecBtn">＋ 新增記錄</button>
+  </div>
+  <main class="book"><div class="cover"><div class="pages" id="pages">
+    <section class="page" id="p-guide">
+      <div class="head"><input class="term" id="actTerm" placeholder="期別" maxlength="8" aria-label="哪一期寫的交接說明（例如 26F）" title="哪一期寫的（例如 26F、27S）"><div class="kicker">交接說明</div></div>
+      <input id="actTitle" class="title" placeholder="工作名稱" aria-label="工作名稱">
+      <label for="guide">寫給下一位接手的人：這項工作怎麼做</label>
+      <textarea id="guide" aria-label="交接說明"></textarea>
+      <div class="sec files" id="actFiles"></div>
+      <div class="tools">
+        <button class="copy" type="button" id="copyAct">複製這項工作（含交接說明）</button>
+        <button class="del" type="button" id="delAct">刪除這項工作</button>
+      </div>
+      <div class="num">交接說明</div>
+    </section>
+    <section class="page" id="p-toc">
+      <div class="kicker">記錄</div>
+      <h2>歷次的改進與蒙恩</h2>
+      <p class="hint">每做一次這項工作，就新增一筆記錄。</p>
+      <div class="toc" id="toc"></div>
+      <div class="num">所有記錄</div>
+    </section>
+  </div></div></main>
+  <nav>
+    <button id="prev" aria-label="上一頁">‹ 上一頁</button>
+    <span id="where">交接說明</span>
+    <button id="next" aria-label="下一頁">下一頁 ›</button>
+  </nav>
+</div>
+<div id="status">連線中…</div>
+<div id="exportBox" aria-hidden="true"></div>
+
+<script>
+{
+const GUIDE_TEMPLATE=`目的：
+
+時間／週期：
+
+負責人與分工：
+
+事前準備（物品、場地、報名）：
+
+流程：
+
+需要聯絡的人：
+
+注意事項：
+`;
+const $=id=>document.getElementById(id);
+const pagesEl=$('pages'),tocEl=$('toc'),statusEl=$('status'),shelfEl=$('shelf');
+const pad=n=>String(n).padStart(2,'0');
+const termNow=()=>{const d=new Date(),y=d.getFullYear()%100,m=d.getMonth()+1;return m>=8?pad(y)+'F':m===1?pad((y+99)%100)+'F':pad(y)+'S'};
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`};
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let actions=[],records=[],loaded=false,view=null;
+const recEls=new Map();
+const pend=new Map();
+function queue(key,fn){clearTimeout(pend.get(key));pend.set(key,setTimeout(()=>{pend.delete(key);fn()},700))}
+function grow(t){t.style.height='auto';t.style.height=t.scrollHeight+'px'}
+
+/* ---------- storage: shared db, or this browser as fallback ---------- */
+let store=null;
+const LS='garden-handbook-v1';
+function localStore(){
+  let s;try{s=JSON.parse(localStorage.getItem(LS))||{}}catch(e){s={}}
+  s.actions=s.actions||{};s.records=s.records||{};
+  const w=()=>{try{localStorage.setItem(LS,JSON.stringify(s))}catch(e){}};
+  const emit=()=>{actions=Object.values(s.actions);records=Object.values(s.records);loaded=true;render()};
+  /* data.json 每一筆帶 v（第幾版加入）；這台裝置只補上比它看過的版本更新的書，不會把自己刪掉的再加回來 */
+  const had=s.seeded||(Object.keys(s.actions).length?1:0);
+  if(had)setTimeout(emit,0);
+  fetch('data.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{
+    if(!d||!d.actions||(d.version||1)<=had)return;
+    const fresh=o=>Object.fromEntries(Object.entries(o||{}).filter(([k,x])=>(x.v||1)>had));
+    s.actions={...fresh(d.actions),...s.actions};s.records={...fresh(d.records),...s.records};s.seeded=d.version||1;w();emit();
+  }).catch(()=>{}).finally(()=>{if(!had)emit()});
+  return{
+    saveAct(id,f){s.actions[id]={...s.actions[id],...f};w()},
+    addAct(a){s.actions[a.id]=a;w();emit()},
+    delAct(id){delete s.actions[id];for(const r of Object.values(s.records))if(r.action===id)delete s.records[r.id];w();emit()},
+    saveRec(id,f){s.records[id]={...s.records[id],...f};w()},
+    addRec(r){s.records[r.id]=r;w();emit()},
+    delRec(id){delete s.records[id];w();emit()}
+  };
+}
+function dbStore(db){
+  const timer=setTimeout(()=>{statusEl.textContent='讀取較慢，仍在等待資料…'},10000);
+  let got=0;
+  const fail=err=>{clearTimeout(timer);statusEl.textContent='讀取失敗：'+(err&&err.message||'請稍後重新整理')};
+  const ok=()=>{if(++got>=2){clearTimeout(timer);loaded=true;statusEl.textContent='已連線：內容自動儲存，所有人共用同一套手冊'}};
+  let a1=false,r1=false;
+  db.collection('pages').orderBy('created').onSnapshot(snap=>{actions=snap.docs.map(d=>({id:d.id,...d.data()}));if(!a1){a1=true;ok()}render()},fail);
+  db.collection('records').orderBy('created').onSnapshot(snap=>{records=snap.docs.map(d=>({id:d.id,...d.data()}));if(!r1){r1=true;ok()}render()},fail);
+  const q=new Map();
+  const run=(key,fn)=>{const p=(q.get(key)||Promise.resolve()).then(fn).catch(e=>{statusEl.textContent='儲存失敗：'+(e&&e.message||'沒有寫入權限')});q.set(key,p);return p};
+  return{
+    saveAct(id,f){run(id,()=>db.doc('pages/'+id).update({...f,updated:Date.now()}))},
+    addAct(a){run(a.id,()=>db.doc('pages/'+a.id).set(a))},
+    delAct(id){for(const r of records.filter(r=>r.action===id))run(r.id,()=>db.doc('records/'+r.id).delete());run(id,()=>db.doc('pages/'+id).delete())},
+    saveRec(id,f){run(id,()=>db.doc('records/'+id).update({...f,updated:Date.now()}))},
+    addRec(r){run(r.id,()=>db.doc('records/'+r.id).set(r))},
+    delRec(id){run(id,()=>db.doc('records/'+id).delete())}
+  };
+}
+
+/* ---------- shelf ---------- */
+const recsOf=id=>records.filter(r=>r.action===id).sort((a,b)=>(a.created||0)-(b.created||0));
+function renderShelf(){
+  const list=actions.slice().sort((a,b)=>(a.created||0)-(b.created||0));
+  shelfEl.innerHTML=list.map(a=>{const rs=recsOf(a.id);const last=rs.map(r=>r.date).filter(Boolean).sort().pop();
+    return `<button type="button" class="vol" data-open="${esc(a.id)}">${(()=>{const t=rs.map(r=>r.term).filter(Boolean).pop()||a.term;return t?`<span class="tm">${esc(t)}</span>`:''})()}<b>${esc(a.title||'（未命名工作）')}</b><small>${rs.length?rs.length+' 筆記錄':'還沒有記錄'}${last?'・最近 '+esc(last):''}</small></button>`}).join('')
+   +'<button type="button" class="vol new" id="newAct">＋ 新增工作</button>';
+}
+shelfEl.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b||!store&&b.id==='newAct')return;
+  if(b.id==='newAct'){const a={id:newId(),created:Date.now(),title:'',term:termNow()};actions.push(a);store.addAct(a);location.hash='book-'+a.id;setTimeout(()=>$('actTitle').focus({preventScroll:true}),300);return}
+  location.hash='book-'+b.dataset.open});
+
+/* ---------- book ---------- */
+const guideEl=$('guide'),titleEl=$('actTitle');
+function setVal(el,v,key){if(document.activeElement===el||pend.has(key))return;if(el.value!==v)el.value=v;if(el.tagName==='TEXTAREA')grow(el)}
+function openBook(id){
+  view=id;
+  for(const el of recEls.values())el.remove();recEls.clear();
+  guideEl.value='';titleEl.value='';
+  $('shelfView').hidden=true;$('bookView').hidden=false;
+  renderBook();
+  pagesEl.scrollTo({left:0,behavior:'instant'});
+  scrollTo(0,0);
+}
+function closeBook(){view=null;$('bookView').hidden=true;$('shelfView').hidden=false;renderShelf()}
+function renderBook(){
+  const a=actions.find(x=>x.id===view);
+  if(!a){if(loaded){location.hash='';closeBook()}return}
+  $('bookName').textContent=a.title||'（未命名工作）';
+  setVal(titleEl,a.title||'',view+'title');
+  setVal($('actTerm'),a.term||'',view+'term');
+  setVal(guideEl,typeof a.guide==='string'?a.guide:GUIDE_TEMPLATE,view+'guide');
+  drawFiles($('actFiles'),a.files);
+  const rs=recsOf(view),ids=new Set(rs.map(r=>r.id));
+  for(const [id,el] of recEls)if(!ids.has(id)){el.remove();recEls.delete(id)}
+  let prev=$('p-toc');
+  rs.forEach((r,i)=>{
+    let s=recEls.get(r.id);
+    if(!s){s=buildRec(r);recEls.set(r.id,s)}
+    if(prev.nextElementSibling!==s)prev.after(s);
+    for(const f of ['term','date','who','improve','grace'])setVal(s.querySelector(`[data-f="${f}"]`),r[f]==null?'':String(r[f]),r.id+f);
+    s.querySelector('.num').textContent='第 '+(i+1)+' 筆記錄';
+    drawFiles(s.querySelector('.files'),r.files);
+    prev=s;
+  });
+  renderToc();updateWhere();
+}
+function buildRec(r){
+  const s=document.createElement('section');
+  s.className='page';s.id='p-'+r.id;
+  s.innerHTML=`<div class="head"><input class="term" data-f="term" id="tm-${r.id}" placeholder="期別" maxlength="8" aria-label="哪一期寫的（例如 26F）" title="哪一期寫的（例如 26F、27S）"><div class="kicker">記錄</div></div>
+<div class="meta">
+ <div><label for="d-${r.id}">日期</label><input type="date" data-f="date" id="d-${r.id}"></div>
+ <div><label for="w-${r.id}">記錄人</label><input data-f="who" id="w-${r.id}" placeholder="名字"></div>
+</div>
+<div class="sec imp"><h3><i></i>改進</h3><p class="hint">哪裏可以更好？下次要調整什麼？</p>
+ <textarea data-f="improve" id="i-${r.id}" aria-label="改進"></textarea></div>
+<div class="sec grace"><h3><i></i>蒙恩</h3><p class="hint">這次看見的恩典、得著的幫助</p>
+ <textarea data-f="grace" id="g-${r.id}" aria-label="蒙恩"></textarea></div>
+<div class="sec files"></div>
+<div class="tools"><button class="copy" type="button">複製成新的一筆（再更新）</button><button class="del" type="button">刪除這筆記錄</button></div>
+<div class="num"></div>`;
+  s.addEventListener('input',ev=>{
+    const f=ev.target.dataset.f;if(!f)return;
+    if(ev.target.tagName==='TEXTAREA')grow(ev.target);
+    const val=f==='term'?ev.target.value.toUpperCase():ev.target.value,rec=records.find(x=>x.id===r.id);if(rec)rec[f]=val;
+    if(f==='date'||f==='who'||f==='term')renderToc();
+    queue(r.id+f,()=>store&&store.saveRec(r.id,{[f]:val}));
+  });
+  confirmBtn(s.querySelector('.del'),'刪除這筆記錄',()=>store&&store.delRec(r.id));
+  s.querySelector('.copy').addEventListener('click',()=>{
+    const cur=records.find(x=>x.id===r.id);if(!store||!cur)return;
+    const c={id:newId(),action:cur.action,created:Date.now(),term:termNow(),date:today(),who:cur.who||'',improve:cur.improve||'',grace:cur.grace||'',files:(cur.files||[]).slice()};
+    records.push(c);renderBook();store.addRec(c);
+    const el=recEls.get(c.id);go(el);flash('已複製成新的一筆，直接改成這次的內容就好');
+  });
+  fileBlock(s.querySelector('.files'),()=>records.find(x=>x.id===r.id),(f)=>store&&store.saveRec(r.id,{files:f}));
+  return s;
+}
+function confirmBtn(btn,label,fn){btn.addEventListener('click',()=>{
+  if(!btn.classList.contains('sure')){btn.classList.add('sure');btn.textContent='確定刪除？再按一次';setTimeout(()=>{btn.classList.remove('sure');btn.textContent=label},4000);return}
+  fn()})}
+function renderToc(){
+  if(!view)return;
+  tocEl.innerHTML=recsOf(view).map((r,i)=>`<button type="button" class="act" data-go="p-${esc(r.id)}"><b>${r.term?esc(r.term)+'・':''}${esc(r.date||'未填日期')}</b><small>第 ${i+1} 筆${r.who?'・'+esc(r.who):''}</small></button>`).join('')
+   +'<button type="button" class="act new" data-new="1">＋ 新增記錄</button>';
+}
+tocEl.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;if(b.dataset.new)addRec();else go($(b.dataset.go))});
+function addRec(){
+  if(!store||!view)return;
+  const r={id:newId(),action:view,created:Date.now(),term:termNow(),date:today(),who:'',improve:'',grace:''};
+  records.push(r);renderBook();store.addRec(r);
+  const s=recEls.get(r.id);go(s);setTimeout(()=>s.querySelector('[data-f="improve"]').focus({preventScroll:true}),400);
+}
+$('addRecBtn').addEventListener('click',addRec);
+titleEl.addEventListener('input',()=>{const id=view,v=titleEl.value;const a=actions.find(x=>x.id===id);if(a)a.title=v;$('bookName').textContent=v||'（未命名工作）';queue(id+'title',()=>store&&store.saveAct(id,{title:v}))});
+$('actTerm').addEventListener('input',()=>{const id=view,v=$('actTerm').value.toUpperCase();const a=actions.find(x=>x.id===id);if(a)a.term=v;queue(id+'term',()=>store&&store.saveAct(id,{term:v}))});
+guideEl.addEventListener('input',()=>{grow(guideEl);const id=view,v=guideEl.value;const a=actions.find(x=>x.id===id);if(a)a.guide=v;queue(id+'guide',()=>store&&store.saveAct(id,{guide:v}))});
+confirmBtn($('delAct'),'刪除這項工作',()=>{if(!store||!view)return;store.delAct(view);location.hash=''});
+$('backBtn').addEventListener('click',()=>{location.hash=''});
+
+/* ---------- attachments ---------- */
+let assets=null;
+const kb=n=>n>1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
+function fileBlock(box,getItem,saveFiles){
+  box.innerHTML=`<h3>附件</h3><p class="hint">上次用的檔案：流程表、海報、名單、照片…</p><ul class="flist"></ul>
+<label class="up"><input type="file" multiple hidden>＋ 上傳檔案</label><span class="upmsg"></span>`;
+  box._get=getItem;box._save=saveFiles;
+  const inp=box.querySelector('input'),msg=box.querySelector('.upmsg');
+  box.querySelector('.up').hidden=!assets;
+  if(!assets)msg.textContent=window.claude?'（編輯者才能上傳）':'（網頁版不能上傳附件，請用 Claude 版）';
+  inp.addEventListener('change',async()=>{
+    const fs=[...inp.files];inp.value='';if(!fs.length||!assets)return;
+    for(const f of fs){
+      msg.textContent='上傳中：'+f.name;
+      try{const r=await assets.upload(f);const it=getItem();if(!it)return;
+        it.files=[...(it.files||[]),{id:r.id,name:f.name,size:r.sizeBytes||f.size,type:r.contentType||f.type}];
+        saveFiles(it.files);drawFiles(box,it.files);msg.textContent='已上傳：'+f.name}
+      catch(e){msg.textContent='上傳失敗：'+(e&&e.message||f.name)}
+    }
+  });
+  box.querySelector('.flist').addEventListener('click',ev=>{
+    const b=ev.target.closest('button[data-rm]');if(!b)return;
+    if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='確定移除？';setTimeout(()=>{b.classList.remove('sure');b.textContent='移除'},4000);return}
+    const it=getItem();if(!it)return;it.files=(it.files||[]).filter(f=>f.id!==b.dataset.rm);saveFiles(it.files);drawFiles(box,it.files);
+  });
+}
+function drawFiles(box,files){
+  const ul=box.querySelector('.flist');if(!ul)return;
+  const key=JSON.stringify(files||[]);if(ul._k===key)return;ul._k=key;
+  ul.innerHTML=(files||[]).map(f=>{const u='/_blob/'+encodeURIComponent(f.id);const img=/^image\//.test(f.type||'');
+    return `<li><a href="${u}" target="_blank" rel="noopener">${img?`<img src="${u}" alt="">`:''}<span>${esc(f.name)}<br><small class="hint">${esc(kb(f.size||0))}</small></span></a><button type="button" data-rm="${esc(f.id)}">移除</button></li>`}).join('')||'<li class="hint" style="border:0;padding:0">還沒有附件</li>';
+}
+fileBlock($('actFiles'),()=>actions.find(x=>x.id===view),f=>store&&view&&store.saveAct(view,{files:f}));
+$('copyAct').addEventListener('click',()=>{
+  const a=actions.find(x=>x.id===view);if(!store||!a)return;
+  const c={id:newId(),created:Date.now(),term:termNow(),title:(a.title||'工作')+'（副本）',guide:typeof a.guide==='string'?a.guide:GUIDE_TEMPLATE,files:(a.files||[]).slice()};
+  actions.push(c);store.addAct(c);location.hash='book-'+c.id;flash('已複製這項工作，可以直接改名和更新');
+});
+function flash(t){statusEl.textContent=t;statusEl.scrollIntoView({block:'nearest'})}
+
+/* ---------- export: image / pdf ---------- */
+let downloads=null;
+const loadJs=src=>new Promise((ok,no)=>{const sc=document.createElement('script');sc.src=src;sc.onload=ok;sc.onerror=()=>no(new Error('無法載入輸出工具'));document.head.appendChild(sc)});
+async function libs(pdf){
+  if(!window.html2canvas)await loadJs('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
+  if(pdf&&!window.jspdf)await loadJs('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+}
+function buildExport(){
+  const a=actions.find(x=>x.id===view);if(!a)return[];
+  const box=$('exportBox'),pri=getComputedStyle(document.documentElement).getPropertyValue('--pri');
+  const fl=fs=>(fs&&fs.length)?`<h3>附件</h3><p>${fs.map(f=>esc(f.name)).join('\n')}</p>`:'';
+  const g=typeof a.guide==='string'?a.guide:GUIDE_TEMPLATE;
+  box.innerHTML=`<section class="xp"><div class="k">${a.term?`<b class="xt" style="background:${esc(pri)}">${esc(a.term)}</b>`:''}園藝組交接手冊</div><h1>${esc(a.title||'（未命名工作）')}</h1><div class="bar2" style="background:${esc(pri)}"></div><h3>交接說明</h3><p>${esc(g)}</p>${fl(a.files)}</section>`
+   +recsOf(view).map((r,i)=>`<section class="xp"><div class="k">${r.term?`<b class="xt" style="background:${esc(pri)}">${esc(r.term)}</b>`:''}${esc(a.title||'')}・第 ${i+1} 筆記錄</div><h2>${esc(r.date||'未填日期')}${r.who?'・'+esc(r.who):''}</h2><div class="bar2" style="background:${esc(pri)}"></div><h3 style="color:#c0573f">改進</h3><p>${esc(r.improve||'')}</p><h3 style="color:#1d7f77">蒙恩</h3><p>${esc(r.grace||'')}</p>${fl(r.files)}</section>`).join('');
+  return [...box.children];
+}
+async function doExport(kind,btn){
+  if(!downloads)return;
+  const old=btn.textContent;btn.textContent='製作中…';btn.disabled=true;
+  try{
+    await libs(kind==='pdf');
+    const secs=buildExport();if(!secs.length)return;
+    const a=actions.find(x=>x.id===view),name=(a&&a.title||'交接手冊').replace(/[\\/:*?"<>|]/g,'');
+    const shots=[];
+    for(const sec of secs)shots.push(await html2canvas(sec,{scale:2,backgroundColor:'#ffffff',useCORS:true}));
+    let blob,fn;
+    if(kind==='pdf'){
+      const pdf=new jspdf.jsPDF({unit:'pt',format:'a4'});const W=595.28,H=841.89;let first=true;
+      for(const c of shots){
+        const sliceH=Math.floor(c.width*H/W);
+        for(let y=0;y<c.height;y+=sliceH){
+          const h=Math.min(sliceH,c.height-y),t=document.createElement('canvas');t.width=c.width;t.height=h;
+          const ctx=t.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,t.width,h);ctx.drawImage(c,0,y,c.width,h,0,0,c.width,h);
+          if(!first)pdf.addPage();first=false;
+          pdf.addImage(t.toDataURL('image/jpeg',0.92),'JPEG',0,0,W,h*W/c.width);
+        }
+      }
+      blob=pdf.output('blob');fn=name+'-交接手冊.pdf';
+    }else{
+      const W=shots[0].width,Hs=shots.reduce((n,c)=>n+c.height,0),t=document.createElement('canvas');t.width=W;t.height=Hs;
+      const ctx=t.getContext('2d');let y=0;for(const c of shots){ctx.drawImage(c,0,y);y+=c.height}
+      blob=await new Promise(r=>t.toBlob(r,'image/png'));fn=name+'-交接手冊.png';
+    }
+    await downloads.save({filename:fn,data:blob});
+    flash('已輸出：'+fn);
+  }catch(e){
+    if(e&&e.code==='declined')flash('已取消輸出');
+    else if(e&&e.code==='host_unavailable')flash('這個 App 無法存檔，請改用瀏覽器或電腦開啟再輸出');
+    else flash('輸出失敗：'+(e&&e.message||'請稍後再試'));
+  }finally{btn.textContent=old;btn.disabled=false;$('exportBox').innerHTML=''}
+}
+$('pngBtn').addEventListener('click',e=>doExport('png',e.currentTarget));
+$('pdfBtn').addEventListener('click',e=>doExport('pdf',e.currentTarget));
+
+/* ---------- paging ---------- */
+const all=()=>[...pagesEl.children];
+function step(){return all()[0].getBoundingClientRect().width||pagesEl.clientWidth}
+function go(el){if(el)pagesEl.scrollTo({left:el.offsetLeft-pagesEl.offsetLeft})}
+function curIdx(){return Math.round(pagesEl.scrollLeft/step())}
+function per(){return Math.max(1,Math.round(pagesEl.clientWidth/step()))}
+function move(d){const i=Math.max(0,Math.min(all().length-1,curIdx()+d*per()));go(all()[i])}
+function label(el){if(!el)return'';return el.querySelector('.num').textContent}
+function updateWhere(){
+  if(!view)return;
+  const i=curIdx(),n=per(),p=all();
+  $('where').textContent=n>1&&p[i+1]?label(p[i])+'・'+label(p[i+1]):label(p[i]);
+  $('prev').disabled=i<=0;$('next').disabled=i+n>=p.length;
+}
+pagesEl.addEventListener('scroll',()=>requestAnimationFrame(updateWhere),{passive:true});
+$('prev').addEventListener('click',()=>move(-1));
+$('next').addEventListener('click',()=>move(1));
+$('tocBtn').addEventListener('click',()=>go($('p-toc')));
+addEventListener('keydown',ev=>{
+  if(!view||/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;
+  if(ev.key==='ArrowLeft')move(-1);if(ev.key==='ArrowRight')move(1);
+});
+const ro=new ResizeObserver(updateWhere);ro.observe(pagesEl);
+
+/* ---------- routing ---------- */
+function route(){
+  const m=location.hash.match(/^#book-([a-z0-9]+)$/i);
+  if(m){if(view!==m[1])openBook(m[1])}
+  else if(view)closeBook();
+}
+function render(){route();if(view)renderBook();else renderShelf()}
+addEventListener('hashchange',route);
+
+/* ---------- palette: each viewer picks their own ---------- */
+const PALS=[['mint','薄荷','#8fd0c6','#1d8f86'],['sky','天空藍','#9ccbef','#2f7fc1'],['sakura','櫻花粉','#f3b9c7','#c9577a'],['lemon','檸檬鵝黃','#f2d975','#a67c0c'],['lavender','薰衣草','#c4b9ee','#6a5acd'],['sprout','嫩芽綠','#b6dc94','#4f8a2b'],null,['oat','燕麥奶茶','#c9b49a','#8a6a4f'],['mist','霧藍','#a9b8c4','#5d7488'],['sage','鼠尾草','#a9b8a0','#5f735a'],['rose','乾燥玫瑰','#c9a3a0','#9a5f63'],['forest','墨綠與米','#e9e5da','#3f5348'],['smoke','煙灰與芥末','#8c8a85','#b08d2f']];
+const palEl=$('pal');
+palEl.insertAdjacentHTML('beforeend',PALS.map(x=>x?(([k,n,a,b])=>`<button type="button" data-pal="${k}" title="${n}" aria-label="${n}" style="background:linear-gradient(135deg,${a} 50%,${b} 50%)"></button>`)(x):'<i aria-hidden="true"></i>').join(''));
+function markPal(){const cur=document.documentElement.dataset.pal||'mint';palEl.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pal===cur))}
+palEl.addEventListener('click',ev=>{const b=ev.target.closest('button[data-pal]');if(!b)return;const k=b.dataset.pal;
+  if(k==='mint')delete document.documentElement.dataset.pal;else document.documentElement.dataset.pal=k;
+  try{localStorage.setItem('garden-handbook-palette',k)}catch(e){}markPal()});
+markPal();
+
+renderShelf();route();
+
+/* ---------- connect ---------- */
+const fallback=()=>{if(store)return;store=localStore();statusEl.textContent=window.claude?'目前只存在這台裝置的瀏覽器裏（登入後開啟才會和大家共用）':'網頁版：你的修改只存在這台裝置的瀏覽器裏；要和大家共用，請用 Claude 版'};
+const fb=setTimeout(fallback,15000);
+const use=n=>window.claude&&window.claude.use?window.claude.use(n).catch(()=>null):Promise.resolve(null);
+use('assets').then(a=>{assets=a;document.querySelectorAll('.files').forEach(b=>{const up=b.querySelector('.up');if(up)up.hidden=!a;const m=b.querySelector('.upmsg');if(m&&a)m.textContent=''})});
+const webSave={save:async({filename,data})=>{const u=URL.createObjectURL(data),a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}};
+use('downloads').then(d=>{downloads=d||(window.claude?null:webSave);$('pngBtn').hidden=$('pdfBtn').hidden=!downloads});
+use('db').then(db=>{
+  clearTimeout(fb);if(store)return;
+  if(db)store=dbStore(db);else fallback();
+}).catch(()=>{clearTimeout(fb);fallback()});
+}
+</script>
+</body>
+</html>
